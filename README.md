@@ -64,8 +64,8 @@ All pre-trained models, cached predictions, UMAP coordinates, and NEU-DET images
 
 ### Windows (One-Click Setup)
 ```bash
-git clone <your-github-repo-url>
-cd va_steel_project
+git clone https://github.com/Qamar2001/SteelDefectVA.git
+cd SteelDefectVA
 ```
 1. Double-click **`setup_laptop.bat`** once to create a local virtual environment and install dependencies (`PyTorch`, `Ultralytics 8.4.107`, `FastAPI`, `Uvicorn`, `OpenCV`, `UMAP`).
 2. Double-click **`start_va_app.bat`** to start the local server and open **http://localhost:8000** in your browser.
