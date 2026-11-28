@@ -1,0 +1,195 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 540" width="1160" height="540" role="img" aria-label="SteelDefectVA Analytical Taxonomy">
+  <defs>
+    <marker id="arrT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#1e293b"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .root { fill: #f1f5f9; stroke: #0f172a; stroke-width: 2; rx: 9; }
+      .cat { fill: #f8fafc; stroke: #1e293b; stroke-width: 1.7; rx: 8; }
+      .leaf { fill: #ffffff; stroke: #334155; stroke-width: 1.35; rx: 7; }
+      .root-txt { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 15.5px; font-weight: 700; fill: #0f172a; }
+      .cat-txt { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 13px; font-weight: 700; fill: #0f172a; }
+      .leaf-txt { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 11.8px; font-weight: 500; fill: #1e293b; }
+      .line { fill: none; stroke: #1e293b; stroke-width: 1.45; }
+    </style>
+  </defs>
+
+  <rect width="1160" height="540" class="bg"/>
+
+  <!-- ROOT NODE -->
+  <rect x="425" y="18" width="310" height="48" class="root"/>
+  <text x="580" y="40" text-anchor="middle" class="root-txt">SteelDefectVA Analytical</text>
+  <text x="580" y="57" text-anchor="middle" class="root-txt">Framework Taxonomy</text>
+
+  <!-- Main horizontal spine from root -->
+  <line x1="580" y1="66" x2="580" y2="90" class="line"/>
+  <line x1="122" y1="90" x2="1038" y2="90" class="line"/>
+
+  <!-- Vertical drops to 5 Category Nodes -->
+  <line x1="122" y1="90" x2="122" y2="112" class="line" marker-end="url(#arrT)"/>
+  <line x1="351" y1="90" x2="351" y2="112" class="line" marker-end="url(#arrT)"/>
+  <line x1="580" y1="90" x2="580" y2="112" class="line" marker-end="url(#arrT)"/>
+  <line x1="809" y1="90" x2="809" y2="112" class="line" marker-end="url(#arrT)"/>
+  <line x1="1038" y1="90" x2="1038" y2="112" class="line" marker-end="url(#arrT)"/>
+
+  <!-- ==================== COLUMN 1: FAILURE MODES ==================== -->
+  <rect x="22" y="114" width="200" height="46" class="cat"/>
+  <text x="122" y="135" text-anchor="middle" class="cat-txt">Defect &amp; Pipeline</text>
+  <text x="122" y="151" text-anchor="middle" class="cat-txt">Failure Modes</text>
+
+  <line x1="36" y1="160" x2="36" y2="488" class="line"/>
+  <!-- 5 Leaves -->
+  <line x1="36" y1="196" x2="52" y2="196" class="line" marker-end="url(#arrT)"/>
+  <rect x="54" y="176" width="168" height="42" class="leaf"/>
+  <text x="138" y="194" text-anchor="middle" class="leaf-txt">Weak-Class Suppression</text>
+  <text x="138" y="210" text-anchor="middle" class="leaf-txt">(crazing &amp; rolled-in)</text>
+
+  <line x1="36" y1="269" x2="52" y2="269" class="line" marker-end="url(#arrT)"/>
+  <rect x="54" y="249" width="168" height="42" class="leaf"/>
+  <text x="138" y="267" text-anchor="middle" class="leaf-txt">Localization Conflicts</text>
+  <text x="138" y="283" text-anchor="middle" class="leaf-txt">(0.10 to 0.50 IoU)</text>
+
+  <line x1="36" y1="342" x2="52" y2="342" class="line" marker-end="url(#arrT)"/>
+  <rect x="54" y="322" width="168" height="42" class="leaf"/>
+  <text x="138" y="340" text-anchor="middle" class="leaf-txt">Fragmented Human</text>
+  <text x="138" y="356" text-anchor="middle" class="leaf-txt">Ground-Truth Boxes</text>
+
+  <line x1="36" y1="415" x2="52" y2="415" class="line" marker-end="url(#arrT)"/>
+  <rect x="54" y="395" width="168" height="42" class="leaf"/>
+  <text x="138" y="413" text-anchor="middle" class="leaf-txt">Blind Rule Over-Merging</text>
+  <text x="138" y="429" text-anchor="middle" class="leaf-txt">(10 px Dilation Loss)</text>
+
+  <line x1="36" y1="488" x2="52" y2="488" class="line" marker-end="url(#arrT)"/>
+  <rect x="54" y="468" width="168" height="42" class="leaf"/>
+  <text x="138" y="486" text-anchor="middle" class="leaf-txt">Non-Steel OOD Inputs</text>
+  <text x="138" y="502" text-anchor="middle" class="leaf-txt">(Color / UI / Scans)</text>
+
+  <!-- ==================== COLUMN 2: COORDINATED VIEWS ==================== -->
+  <rect x="251" y="114" width="200" height="46" class="cat"/>
+  <text x="351" y="135" text-anchor="middle" class="cat-txt">Coordinated Visual</text>
+  <text x="351" y="151" text-anchor="middle" class="cat-txt">Representations</text>
+
+  <line x1="265" y1="160" x2="265" y2="488" class="line"/>
+
+  <line x1="265" y1="196" x2="281" y2="196" class="line" marker-end="url(#arrT)"/>
+  <rect x="283" y="176" width="168" height="42" class="leaf"/>
+  <text x="367" y="194" text-anchor="middle" class="leaf-txt">2D UMAP Feature Map</text>
+  <text x="367" y="210" text-anchor="middle" class="leaf-txt">(Class + Error Shapes)</text>
+
+  <line x1="265" y1="269" x2="281" y2="269" class="line" marker-end="url(#arrT)"/>
+  <rect x="283" y="249" width="168" height="42" class="leaf"/>
+  <text x="367" y="267" text-anchor="middle" class="leaf-txt">7x7 Confusion Matrix</text>
+  <text x="367" y="283" text-anchor="middle" class="leaf-txt">&amp; TIDE Error Bars</text>
+
+  <line x1="265" y1="342" x2="281" y2="342" class="line" marker-end="url(#arrT)"/>
+  <rect x="283" y="322" width="168" height="42" class="leaf"/>
+  <text x="367" y="340" text-anchor="middle" class="leaf-txt">HTML5 Box Canvas &amp;</text>
+  <text x="367" y="356" text-anchor="middle" class="leaf-txt">Nearest TP Neighbors</text>
+
+  <line x1="265" y1="415" x2="281" y2="415" class="line" marker-end="url(#arrT)"/>
+  <rect x="283" y="395" width="168" height="42" class="leaf"/>
+  <text x="367" y="413" text-anchor="middle" class="leaf-txt">Per-Class Confidence</text>
+  <text x="367" y="429" text-anchor="middle" class="leaf-txt">Score Histograms</text>
+
+  <line x1="265" y1="488" x2="281" y2="488" class="line" marker-end="url(#arrT)"/>
+  <rect x="283" y="468" width="168" height="42" class="leaf"/>
+  <text x="367" y="486" text-anchor="middle" class="leaf-txt">Run Provenance Chain</text>
+  <text x="367" y="502" text-anchor="middle" class="leaf-txt">&amp; Before/After Delta</text>
+
+  <!-- ==================== COLUMN 3: HUMAN INTERACTIONS ==================== -->
+  <rect x="480" y="114" width="200" height="46" class="cat"/>
+  <text x="580" y="135" text-anchor="middle" class="cat-txt">Human-in-the-Loop</text>
+  <text x="580" y="151" text-anchor="middle" class="cat-txt">Interactions</text>
+
+  <line x1="494" y1="160" x2="494" y2="488" class="line"/>
+
+  <line x1="494" y1="196" x2="510" y2="196" class="line" marker-end="url(#arrT)"/>
+  <rect x="512" y="176" width="168" height="42" class="leaf"/>
+  <text x="596" y="194" text-anchor="middle" class="leaf-txt">Lasso Cluster Brushing</text>
+  <text x="596" y="210" text-anchor="middle" class="leaf-txt">&amp; Cell Cross-Filtering</text>
+
+  <line x1="494" y1="269" x2="510" y2="269" class="line" marker-end="url(#arrT)"/>
+  <rect x="512" y="249" width="168" height="42" class="leaf"/>
+  <text x="596" y="267" text-anchor="middle" class="leaf-txt">Corner Dragging with</text>
+  <text x="596" y="283" text-anchor="middle" class="leaf-txt">Live IoU Recalculation</text>
+
+  <line x1="494" y1="342" x2="510" y2="342" class="line" marker-end="url(#arrT)"/>
+  <rect x="512" y="322" width="168" height="42" class="leaf"/>
+  <text x="596" y="340" text-anchor="middle" class="leaf-txt">Accept Pred, Merge GT,</text>
+  <text x="596" y="356" text-anchor="middle" class="leaf-txt">Relabel &amp; Delete Box</text>
+
+  <line x1="494" y1="415" x2="510" y2="415" class="line" marker-end="url(#arrT)"/>
+  <rect x="512" y="395" width="168" height="42" class="leaf"/>
+  <text x="596" y="413" text-anchor="middle" class="leaf-txt">Hard-Case Flagging &amp;</text>
+  <text x="596" y="429" text-anchor="middle" class="leaf-txt">Queue Done Tracking</text>
+
+  <line x1="494" y1="488" x2="510" y2="488" class="line" marker-end="url(#arrT)"/>
+  <rect x="512" y="468" width="168" height="42" class="leaf"/>
+  <text x="596" y="486" text-anchor="middle" class="leaf-txt">Per-Class Confidence</text>
+  <text x="596" y="502" text-anchor="middle" class="leaf-txt">&amp; NMS IoU Sliders</text>
+
+  <!-- ==================== COLUMN 4: COMPUTATIONAL FEEDBACK ==================== -->
+  <rect x="709" y="114" width="200" height="46" class="cat"/>
+  <text x="809" y="135" text-anchor="middle" class="cat-txt">Computational</text>
+  <text x="809" y="151" text-anchor="middle" class="cat-txt">Feedback Operations</text>
+
+  <line x1="723" y1="160" x2="723" y2="488" class="line"/>
+
+  <line x1="723" y1="196" x2="739" y2="196" class="line" marker-end="url(#arrT)"/>
+  <rect x="741" y="176" width="168" height="42" class="leaf"/>
+  <text x="825" y="194" text-anchor="middle" class="leaf-txt">Live Class-Aware NMS</text>
+  <text x="825" y="210" text-anchor="middle" class="leaf-txt">(OpenCV, &lt; 65 ms)</text>
+
+  <line x1="723" y1="269" x2="739" y2="269" class="line" marker-end="url(#arrT)"/>
+  <rect x="741" y="249" width="168" height="42" class="leaf"/>
+  <text x="825" y="267" text-anchor="middle" class="leaf-txt">Compactness-Guarded</text>
+  <text x="825" y="283" text-anchor="middle" class="leaf-txt">Training Box Merges</text>
+
+  <line x1="723" y1="342" x2="739" y2="342" class="line" marker-end="url(#arrT)"/>
+  <rect x="741" y="322" width="168" height="42" class="leaf"/>
+  <text x="825" y="340" text-anchor="middle" class="leaf-txt">Flagged Hard-Example</text>
+  <text x="825" y="356" text-anchor="middle" class="leaf-txt">Training Oversampling</text>
+
+  <line x1="723" y1="415" x2="739" y2="415" class="line" marker-end="url(#arrT)"/>
+  <rect x="741" y="395" width="168" height="42" class="leaf"/>
+  <text x="825" y="413" text-anchor="middle" class="leaf-txt">Incremental YOLO26n</text>
+  <text x="825" y="429" text-anchor="middle" class="leaf-txt">Fine-Tuning (GPU / CPU)</text>
+
+  <line x1="723" y1="488" x2="739" y2="488" class="line" marker-end="url(#arrT)"/>
+  <rect x="741" y="468" width="168" height="42" class="leaf"/>
+  <text x="825" y="486" text-anchor="middle" class="leaf-txt">VACP REST State &amp;</text>
+  <text x="825" y="502" text-anchor="middle" class="leaf-txt">Executable Action API</text>
+
+  <!-- ==================== COLUMN 5: EVALUATION & SAFETY ==================== -->
+  <rect x="938" y="114" width="200" height="46" class="cat"/>
+  <text x="1038" y="135" text-anchor="middle" class="cat-txt">Evaluation Metrics</text>
+  <text x="1038" y="151" text-anchor="middle" class="cat-txt">&amp; Safety Gates</text>
+
+  <line x1="952" y1="160" x2="952" y2="488" class="line"/>
+
+  <line x1="952" y1="196" x2="968" y2="196" class="line" marker-end="url(#arrT)"/>
+  <rect x="970" y="176" width="168" height="42" class="leaf"/>
+  <text x="1054" y="194" text-anchor="middle" class="leaf-txt">Leak-Free Raw Val Set</text>
+  <text x="1054" y="210" text-anchor="middle" class="leaf-txt">(354 Images, 836 GTs)</text>
+
+  <line x1="952" y1="269" x2="968" y2="269" class="line" marker-end="url(#arrT)"/>
+  <rect x="970" y="249" width="168" height="42" class="leaf"/>
+  <text x="1054" y="267" text-anchor="middle" class="leaf-txt">mAP@0.5, mAP@50:95,</text>
+  <text x="1054" y="283" text-anchor="middle" class="leaf-txt">Precision, Recall, F1</text>
+
+  <line x1="952" y1="342" x2="968" y2="342" class="line" marker-end="url(#arrT)"/>
+  <rect x="970" y="322" width="168" height="42" class="leaf"/>
+  <text x="1054" y="340" text-anchor="middle" class="leaf-txt">Missed Rate (FNR) &amp;</text>
+  <text x="1054" y="356" text-anchor="middle" class="leaf-txt">Weak-Class Recall</text>
+
+  <line x1="952" y1="415" x2="968" y2="415" class="line" marker-end="url(#arrT)"/>
+  <rect x="970" y="395" width="168" height="42" class="leaf"/>
+  <text x="1054" y="413" text-anchor="middle" class="leaf-txt">4-Condition Ablation</text>
+  <text x="1054" y="429" text-anchor="middle" class="leaf-txt">&amp; Run Delta Checks</text>
+
+  <line x1="952" y1="488" x2="968" y2="488" class="line" marker-end="url(#arrT)"/>
+  <rect x="970" y="468" width="168" height="42" class="leaf"/>
+  <text x="1054" y="486" text-anchor="middle" class="leaf-txt">Metallic Surface OOD</text>
+  <text x="1054" y="502" text-anchor="middle" class="leaf-txt">Upload Verification</text>
+</svg>

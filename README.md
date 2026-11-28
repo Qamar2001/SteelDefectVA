@@ -17,6 +17,21 @@ Rather than stopping at static metrics or applying blind rule-based label script
 
 ---
 
+## End-to-End Methodology & Analytical Taxonomy
+
+<p align="center">
+  <img src="paper/figures/fig_pipeline_flow.svg" alt="SteelDefectVA End-to-End Methodology and Closed-Loop Flowchart" width="900" />
+</p>
+
+<details>
+<summary><strong>View Analytical Framework Taxonomy (Failure Modes, Views, Interactions, Feedback &amp; Evaluation)</strong></summary>
+<p align="center">
+  <img src="paper/figures/fig_taxonomy.svg" alt="SteelDefectVA Analytical Framework Taxonomy" width="900" />
+</p>
+</details>
+
+---
+
 ## Key Features
 
 1. **Feature Embedding Map (View 1)**: 2D UMAP projection of cropped detection features colored by defect class and shaped by error type (`TP`, `LocConflict`, `Bkg FP`, `Misclassified`), with interactive lasso brushing to isolate visually confused defect clusters.

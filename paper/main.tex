@@ -9,6 +9,8 @@
 \usepackage{array}
 \usepackage{xcolor}
 \usepackage{url}
+\usepackage{stfloats}
+\usepackage{placeins}
 \usepackage[hidelinks]{hyperref}
 
 \graphicspath{{figures/}}
@@ -64,6 +66,12 @@ Visual Analytics (VA) goes far beyond static dashboards. Instead of just display
 This project builds on three core \textbf{base papers} covering steel defect detection, visual analytics for object detectors, and interactive label correction, supported by related studies on detection errors, calibration, active learning, and visual analytics interfaces.
 
 \subsection{Core Base Papers}
+\begin{figure*}[!b]
+    \centering
+    \includegraphics[width=0.98\textwidth]{fig_taxonomy.png}
+    \caption{Analytical framework taxonomy of \textbf{SteelDefectVA}, organizing steel surface failure modes, coordinated visual representations, human-in-the-loop interactions, computational feedback operations, and leak-free evaluation and safety gates.}
+    \label{fig:taxonomy}
+\end{figure*}
 \textbf{Base Paper 1 (Steel Surface Defect Detection on NEU-DET):} He et al.~\cite{he2020end} proposed a multilevel feature-fusion detector for hot-rolled steel strips on NEU-DET, building on Song and Yan's texture dataset~\cite{song2013noise}. Their experiments showed that fine-grained textures such as \textit{crazing} and \textit{rolled-in\_scale} remain much harder to localize than clear geometric marks such as \textit{scratches} and \textit{patches}. Rather than only modifying network layers, we show that adding human-in-the-loop visual auditing and class-specific threshold calibration substantially improves weak-class detection even on a small 2.49M-parameter model.
 
 \textbf{Base Paper 2 (Visual Analytics for Object Detection):} Gou et al.~\cite{gou2021vatld} built \textit{VATLD}, a visual analytics system for diagnosing and improving traffic-light detectors by connecting a 2D latent space of cropped detections with overview charts and image inspection. We adapt this crop-embedding idea to grayscale steel textures using UMAP~\cite{mcinnes2018umap}, and extend it with direct canvas bounding-box editing and live per-class NMS calibration.
@@ -82,6 +90,8 @@ Earlier ML debugging tools introduced counterfactual probing (\textit{What-If To
     \item \textit{Priority Queues, Provenance, and Deltas (UrbanTrace~\cite{castelo2026urbantrace}):} Ranking images by error severity, tracking run history, and plotting clear before-and-after metric differences.
     \item \textit{Structured Context Protocol (VACP~\cite{stahle2026vacp}):} Exposing workspace state and actions through a clean JSON API so automated agents can assist in future extensions.
 \end{itemize}
+
+Fig.~\ref{fig:taxonomy} organizes these five dimensions into our overall analytical taxonomy, linking steel inspection failure modes to the visual representations, human actions, computational feedback targets, and safety checks implemented in \textbf{SteelDefectVA}.
 
 % =========================================================================
 % III. EXISTING PIPELINE AND FAILURE ANALYSIS
@@ -107,7 +117,7 @@ Running \textit{YOLO26n} for 25 epochs on an NVIDIA GeForce GTX 1660 Ti (407.2\,
     \item \textbf{Blind Box Merging Hurts Generalization:} Training on the blind 10-pixel dilated labels (\textit{Baseline B}) lowers overall mAP@0.5 from 70.09\% to \textbf{67.56\%} and drops \textit{crazing} mAP@0.5 from 31.08\% to \textbf{12.32\%}, increasing \textit{crazing} overlap conflicts from 16 to 52 (Fig.~\ref{fig:label_audit}).
 \end{enumerate}
 
-\begin{figure}[!t]
+\begin{figure}[!htb]
     \centering
     \includegraphics[width=\columnwidth]{fig4_label_audit.png}
     \caption{Comparison of label-cleaning methods on a training \textit{crazing} image: (a) raw NEU-DET annotations split the cracks into 4 boxes; (b) the blind 10-pixel rule collapses all boxes into one oversized frame covering clean steel; (c) our selective VA audit merges only tightly overlapping boxes while keeping defect shape intact.}
@@ -121,14 +131,20 @@ Running \textit{YOLO26n} for 25 epochs on an NVIDIA GeForce GTX 1660 Ti (407.2\,
 
 \begin{figure*}[!t]
     \centering
-    \includegraphics[width=\textwidth]{fig1_architecture.png}
-    \caption{Architecture of \textbf{SteelDefectVA}. (A) The automated \textit{SteelDefectYOLO} stages extended with versioned labels ($D_k$), per-class NMS ($\Theta_k$), and a Steel Surface OOD Gate. (B) Five coordinated views closing two feedback loops: a fast threshold loop (under 65\,ms) updating $\Theta_{k+1}$, and a retraining loop updating $D_{k+1}$ and model weights $M_{k+1}$.}
-    \label{fig:arch}
+    \includegraphics[width=0.90\textwidth]{fig_pipeline_flow.png}
+    \caption{End-to-end methodology and closed-loop flowchart of \textbf{SteelDefectVA}. Starting from the leak-free NEU-DET split (Phase~1) and automated baseline diagnosis (Phase~2), the five-view Visual Analytics workspace (Phase~3) drives both a fast threshold loop ($<65$\,ms) and a training-only feedback retraining loop (Phase~4), ending with verified evaluation on the untouched 354-image validation split and live metallic-surface OOD protection.}
+    \label{fig:pipeline}
 \end{figure*}
 
-Fig.~\ref{fig:arch} presents the architecture of \textbf{SteelDefectVA}. The system runs as a portable local web application (FastAPI backend with Plotly.js and HTML5 Canvas frontend) using relative paths so it transfers cleanly from a GPU workstation to a CPU-only laptop.
+Fig.~\ref{fig:pipeline} walks through the complete end-to-end methodology of \textbf{SteelDefectVA}, from initial data splitting and baseline diagnosis through our five-view interactive loop, closed-loop fine-tuning, and live deployment. The system runs as a portable local web application (FastAPI backend with Plotly.js and HTML5 Canvas frontend) using relative paths so it transfers cleanly from a GPU workstation to a CPU-only laptop.
 
 \subsection{Four Pipeline Integration Points}
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.90\textwidth]{fig5_ui_workspace.png}
+    \caption{Live screenshot of the implemented \textbf{SteelDefectVA} web workspace running at \texttt{localhost:8000} on NEU-DET validation data, showing the live KPI cards and all five coordinated views: (1) Feature Embedding Map, (2) Confusion and Error Matrix, (3) Priority Queue and HTML5 Canvas Box Editor with Similar TP examples, (4) Per-Class Threshold Sliders and Histogram, and (5) Run History, Delta Chart, and Feedback Retraining Controls.}
+    \label{fig:ui}
+\end{figure*}
 Human-in-the-loop reasoning is added at four points in the workflow:
 \begin{itemize}
     \item \textbf{IP-1 (Error and Uncertainty Triage):} Raw predictions down to $\tau_{\text{conf}}=0.03$ are cached after inference and linked with crop embeddings and error types.
@@ -146,13 +162,6 @@ Fig.~\ref{fig:ui} shows our working five-view interface running on NEU-DET:
     \item \textbf{View 4 (Per-Class Threshold Calibration):} Offers six pairs of confidence and NMS sliders alongside an overlaid confidence histogram showing true positives (green), false alarms (red), and suppressed candidates below the current cutoff (amber). Dragging any slider calls \texttt{POST /api/recompute\_thresholds}, re-running OpenCV NMS across all 354 validation images in about 58 to 64\,ms and updating KPIs, View 2, and View 3 live.
     \item \textbf{View 5 (Run History, Retraining, and Delta View):} Displays the provenance chain of runs $(D_k, \Theta_k, M_k)$ and a diverging Delta ($\Delta$) bar chart comparing any baseline against a target run across $\Delta\text{mAP@0.5}$, $\Delta\text{Recall}$, $\Delta\text{F1}$, weak-class recall, and $\Delta\text{FNR}$. Users can trigger either \textit{Full Fine-Tune} (10 epochs on GPU) or \textit{Quick Demo} (2 epochs on a compact edited/flagged subset for fast CPU demonstrations).
 \end{enumerate}
-
-\begin{figure*}[!t]
-    \centering
-    \includegraphics[width=\textwidth]{fig5_ui_workspace.png}
-    \caption{Live screenshot of the implemented \textbf{SteelDefectVA} web workspace running at \texttt{localhost:8000} on NEU-DET validation data, showing the live KPI cards and all five coordinated views: (1) Feature Embedding Map, (2) Confusion and Error Matrix, (3) Priority Queue and HTML5 Canvas Box Editor with Similar TP examples, (4) Per-Class Threshold Sliders and Histogram, and (5) Run History, Delta Chart, and Feedback Retraining Controls.}
-    \label{fig:ui}
-\end{figure*}
 
 \subsection{Turning Visual Actions into Pipeline Operations}
 Every interaction in \textbf{SteelDefectVA} triggers a concrete computational step (Table~\ref{tab:interactions}). Following the Visual Analytics Context Protocol~\cite{stahle2026vacp}, the backend also provides \texttt{GET /api/vacp/state} and \texttt{POST /api/vacp/action}, exposing active runs, thresholds, slice filters, and typed actions (\texttt{get\_priority\_queue}, \texttt{set\_thresholds}, \texttt{compare\_runs}) so AI assistants can inspect or suggest updates cleanly.
@@ -179,9 +188,9 @@ Apply Feedback \& Retrain (V5) & Builds versioned YAML and tracks progress & Fin
 \end{table}
 
 \subsection{Live Image Upload and Steel Surface OOD Gate}
-To let inspectors test individual photos safely without producing bogus boxes on unrelated pictures, the \textit{Live Image Test} tab includes a metallic-surface Out-of-Distribution (OOD) validator (\texttt{check\_steel\_surface\_ood}). Before running YOLO, each uploaded file is checked against NEU-DET grayscale surface bounds: mean HSV saturation ($\le 22$), RGB channel difference ($\le 14$), fraction of pure white/black pixels ($\le 35\%$), grayscale standard deviation ($\sigma \in [7, 88]$), aspect ratio ($\le 2.6$), and Sobel texture gradient ($\ge 12$). Color photos, documents, or screenshots are rejected with a clear warning explaining which checks failed, while valid steel photos run side-by-side inference comparing \textit{Baseline A} (global 0.25) against \textit{VA Stage 2} (per-class thresholds) in about 14\,ms per image (Fig.~\ref{fig:upload}).
+To let inspectors test individual photos safely without producing bogus boxes on unrelated pictures, the \textit{Live Image Test} tab includes a metallic-surface Out-of-Distribution (OOD) validator (\texttt{check\_steel\_\allowbreak surface\_ood}). Before running YOLO, each uploaded file is checked against NEU-DET grayscale surface bounds: mean HSV saturation ($\le 22$), RGB channel difference ($\le 14$), fraction of pure white/black pixels ($\le 35\%$), grayscale standard deviation ($\sigma \in [7, 88]$), aspect ratio ($\le 2.6$), and Sobel texture gradient ($\ge 12$). Color photos, documents, or screenshots are rejected with a clear warning explaining which checks failed, while valid steel photos run side-by-side inference comparing \textit{Baseline A} (global 0.25) against \textit{VA Stage 2} (per-class thresholds) in about 14\,ms per image (Fig.~\ref{fig:upload}).
 
-\begin{figure}[!t]
+\begin{figure}[!htb]
     \centering
     \includegraphics[width=\columnwidth]{fig6_live_upload_ood.png}
     \caption{Outputs from the live upload endpoint (\texttt{/api/predict\_upload}): (a) Baseline A catches only 1 corner box on \textit{crazing\_105.jpg}; (b) VA Stage 2 recovers 5 defect boxes across the crack network in 14.1\,ms; (c) the Steel Surface OOD Gate blocks an uploaded color chart and reports its saturation and RGB divergence.}
@@ -193,24 +202,12 @@ To let inspectors test individual photos safely without producing bogus boxes on
 % =========================================================================
 \section{Experimental Evaluation}
 
-\subsection{Leak-Free Test Setup}
-All training and evaluation runs were executed on an NVIDIA GeForce GTX 1660 Ti (6\,GB VRAM) using \textit{Ultralytics 8.4.107} and \textit{YOLO26n} (\texttt{imgsz=320}, \texttt{batch=16}, AdamW, seed 42). To prevent data leakage, all label deduplication, selective box merging, and hard-example flagging were restricted strictly to the 1,416 training images. Every model condition was evaluated on the exact same untouched 354-image raw validation split (836 unique ground-truth boxes):
-\begin{enumerate}
-    \item \textbf{Baseline A (Raw Automated):} 25 epochs on raw NEU-DET training labels with global $\tau_{\text{conf}}=0.25$ and $\tau_{\text{IoU}}=0.60$.
-    \item \textbf{Baseline B (Blind 10px Script):} 25 epochs trained on \texttt{clean\_neudet\_labels.py} dilated labels with global thresholds.
-    \item \textbf{VA Stage 1 (Threshold Calibration Only):} Baseline A weights paired with per-class $(\tau_{\text{conf}}^{(c)}, \tau_{\text{IoU}}^{(c)})$ found via View 4 (zero retraining).
-    \item \textbf{VA Stage 2 (Full Closed-Loop VA):} Training-only VA audit removing 2 duplicate boxes, applying 50 compactness-guarded merges (union area $\le 1.25\times$ sum of areas with $\text{IoU}\ge0.25$ or containment $\ge0.65$), and oversampling 454 flagged hard training images (233 \textit{crazing}, 162 \textit{rolled-in\_scale}, 29 \textit{inclusion}, 20 \textit{pitted\_surface}, 6 \textit{scratches}, and 4 \textit{patches}), followed by 15 epochs of warm-start fine-tuning (\texttt{lr0=0.0005}, \texttt{box=8.5}, \texttt{cls=0.8}, 310.3\,s) and per-class thresholds.
-\end{enumerate}
-
-\subsection{Quantitative Results}
-Table~\ref{tab:overall} compares overall performance across all conditions, including an intermediate check of the fine-tuned VA Stage 2 weights at the \textit{same} global 0.25 threshold to separate model-weight gains from threshold tuning. Table~\ref{tab:perclass} breaks down per-class metrics, while Fig.~\ref{fig:ablation} and Fig.~\ref{fig:deltacm} show the per-class recall gains and cell-by-cell $\Delta\text{Confusion Matrix}$.
-
 \begin{table*}[!t]
 \centering
 \caption{Overall Quantitative Ablation on the Untouched 354-Image NEU-DET Validation Split (836 Unique GT Boxes)}
 \label{tab:overall}
 \footnotesize
-\renewcommand{\arraystretch}{1.18}
+\renewcommand{\arraystretch}{1.15}
 \setlength{\tabcolsep}{4.5pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccccc}
@@ -228,11 +225,30 @@ VA Stage 2 Weights (Evaluated @ Global 0.25) & \textbf{73.43} & \textbf{40.82} &
 \end{tabular}}
 \end{table*}
 
+\begin{figure*}[!b]
+    \centering
+    \includegraphics[width=0.90\textwidth]{fig2_ablation_perclass.png}
+    \caption{Experimental comparison across all four conditions on the untouched 354-image validation split: (a) per-class recall shows large gains on \textit{crazing} (5.2\% to 54.8\%) and \textit{rolled-in\_scale} (46.0\% to 68.6\%) while preserving strong classes; (b) overall mAP@0.5, Recall, F1, and missed-defect rate (FNR).}
+    \label{fig:ablation}
+\end{figure*}
+
+\subsection{Leak-Free Test Setup}
+All training and evaluation runs were executed on an NVIDIA GeForce GTX 1660 Ti (6\,GB VRAM) using \textit{Ultralytics 8.4.107} and \textit{YOLO26n} (\texttt{imgsz=320}, \texttt{batch=16}, AdamW, seed 42). To prevent data leakage, all label deduplication, selective box merging, and hard-example flagging were restricted strictly to the 1,416 training images. Every model condition was evaluated on the exact same untouched 354-image raw validation split (836 unique ground-truth boxes):
+\begin{enumerate}
+    \item \textbf{Baseline A (Raw Automated):} 25 epochs on raw NEU-DET training labels with global $\tau_{\text{conf}}=0.25$ and $\tau_{\text{IoU}}=0.60$.
+    \item \textbf{Baseline B (Blind 10px Script):} 25 epochs trained on \texttt{clean\_neudet\_labels.py} dilated labels with global thresholds.
+    \item \textbf{VA Stage 1 (Threshold Calibration Only):} Baseline A weights paired with per-class $(\tau_{\text{conf}}^{(c)}, \tau_{\text{IoU}}^{(c)})$ found via View 4 (zero retraining).
+    \item \textbf{VA Stage 2 (Full Closed-Loop VA):} Training-only VA audit removing 2 duplicate boxes, applying 50 compactness-guarded merges (union area $\le 1.25\times$ sum of areas with $\text{IoU}\ge0.25$ or containment $\ge0.65$), and oversampling 454 flagged hard training images (233 \textit{crazing}, 162 \textit{rolled-in\_scale}, 29 \textit{inclusion}, 20 \textit{pitted\_surface}, 6 \textit{scratches}, and 4 \textit{patches}), followed by 15 epochs of warm-start fine-tuning (\texttt{lr0=0.0005}, \texttt{box=8.5}, \texttt{cls=0.8}, 310.3\,s) and per-class thresholds.
+\end{enumerate}
+
+\subsection{Quantitative Results}
+Table~\ref{tab:overall} compares overall performance across all conditions, including an intermediate check of the fine-tuned VA Stage 2 weights at the \textit{same} global 0.25 threshold to separate model-weight gains from threshold tuning. Table~\ref{tab:perclass} breaks down per-class metrics, while Fig.~\ref{fig:ablation} and Fig.~\ref{fig:deltacm} show the per-class recall gains and cell-by-cell $\Delta\text{Confusion Matrix}$.
+
 \begin{table*}[!t]
 \centering
 \caption{Per-Class Performance Across Baseline A, Blind 10px Script (Baseline B), VA Stage 1, and Full Closed-Loop VA (Stage 2)}
 \label{tab:perclass}
-\renewcommand{\arraystretch}{1.15}
+\renewcommand{\arraystretch}{1.12}
 \begin{tabular}{l|cc|cc|cc|ccc|c}
 \toprule
 \multirow{2}{*}{\textbf{Defect Class (GT)}} & \multicolumn{2}{c|}{\textbf{Baseline A (Raw)}} & \multicolumn{2}{c|}{\textbf{Baseline B (Blind)}} & \multicolumn{2}{c|}{\textbf{VA Stage 1 (Thresh)}} & \multicolumn{3}{c|}{\textbf{VA Stage 2 (Full VA)}} & \textbf{Calibrated} \\
@@ -250,14 +266,7 @@ VA Stage 2 Weights (Evaluated @ Global 0.25) & \textbf{73.43} & \textbf{40.82} &
 
 \begin{figure*}[!t]
     \centering
-    \includegraphics[width=\textwidth]{fig2_ablation_perclass.png}
-    \caption{Experimental comparison across all four conditions on the untouched 354-image validation split: (a) per-class recall shows large gains on \textit{crazing} (5.2\% to 54.8\%) and \textit{rolled-in\_scale} (46.0\% to 68.6\%) while preserving strong classes; (b) overall mAP@0.5, Recall, F1, and missed-defect rate (FNR).}
-    \label{fig:ablation}
-\end{figure*}
-
-\begin{figure*}[!t]
-    \centering
-    \includegraphics[width=\textwidth]{fig3_delta_cm.png}
+    \includegraphics[width=0.92\textwidth]{fig3_delta_cm.png}
     \caption{Validation confusion matrices: (a) Baseline A misses 128 \textit{crazing} and 67 \textit{rolled-in\_scale} defects; (b) VA Stage 2 catches 67 additional \textit{crazing} and 28 additional \textit{rolled-in\_scale} defects; (c) cell-by-cell Delta Matrix (VA minus Baseline) matches View 5's verification feedback.}
     \label{fig:deltacm}
 \end{figure*}

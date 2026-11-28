@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 790" width="1120" height="790" role="img" aria-label="SteelDefectVA End-to-End Methodology Flowchart">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#0f766e"/>
+    </marker>
+    <style>
+      .bg { fill: #ffffff; }
+      .title { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 18.5px; font-weight: 700; fill: #0f172a; }
+      .phase-box { fill: #f1f5f9; stroke: #334155; stroke-width: 1.6; rx: 8; }
+      .phase-txt { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 12px; font-weight: 700; fill: #0f172a; }
+      .box { fill: #ffffff; stroke: #1e293b; stroke-width: 1.6; rx: 8; }
+      .box-va { fill: #f0fdfa; stroke: #0f766e; stroke-width: 1.8; rx: 8; }
+      .box-side { fill: #f8fafc; stroke: #475569; stroke-width: 1.4; stroke-dasharray: 5 3; rx: 8; }
+      .box-final { fill: #f0fdf4; stroke: #15803d; stroke-width: 1.8; rx: 8; }
+      .h-txt { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+      .b-txt { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 12px; font-weight: 400; fill: #334155; }
+      .s-txt { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 11.5px; font-weight: 400; fill: #334155; }
+      .loop-txt { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; font-size: 11.5px; font-weight: 700; fill: #0f766e; }
+      .conn { fill: none; stroke: #1e293b; stroke-width: 1.6; }
+      .conn-va { fill: none; stroke: #0f766e; stroke-width: 1.8; }
+    </style>
+  </defs>
+
+  <rect width="1120" height="790" class="bg"/>
+
+  <!-- Top Header Box -->
+  <rect x="195" y="18" width="690" height="44" class="box"/>
+  <text x="540" y="46" text-anchor="middle" class="title">SteelDefectVA: End-to-End Methodology &amp; Closed-Loop Flowchart</text>
+
+  <!-- ==================== PHASE 1: DATA & SPLIT ==================== -->
+  <rect x="26" y="96" width="144" height="58" class="phase-box"/>
+  <text x="98" y="121" text-anchor="middle" class="phase-txt">PHASE 1</text>
+  <text x="98" y="139" text-anchor="middle" class="phase-txt">DATA &amp; SPLIT</text>
+
+  <rect x="275" y="90" width="530" height="70" class="box"/>
+  <text x="540" y="116" text-anchor="middle" class="h-txt">NEU-DET Hot-Rolled Steel Surface Dataset (1,800 Grayscale 200x200 Images)</text>
+  <text x="540" y="136" text-anchor="middle" class="b-txt">6 Classes: crazing, inclusion, patches, pitted_surface, rolled-in_scale, scratches</text>
+  <text x="540" y="152" text-anchor="middle" class="b-txt">Deterministic 80 / 20 Leak-Free Split: 1,416 Training Images  |  354 Untouched Validation Images</text>
+
+  <!-- Side Callout: Leak-Free Protocol -->
+  <rect x="855" y="90" width="240" height="70" class="box-side"/>
+  <text x="975" y="113" text-anchor="middle" class="h-txt">Strict Leak-Free Rule</text>
+  <text x="870" y="132" class="s-txt">&#8226; 354 val images (836 raw GT boxes)</text>
+  <text x="870" y="148" class="s-txt">&#8226; Never edited or oversampled</text>
+
+  <line x1="540" y1="62" x2="540" y2="88" class="conn" marker-end="url(#arrow)"/>
+  <line x1="805" y1="125" x2="853" y2="125" class="conn" marker-end="url(#arrow)"/>
+
+  <!-- ==================== PHASE 2: BASELINE PIPELINE ==================== -->
+  <rect x="26" y="206" width="144" height="68" class="phase-box"/>
+  <text x="98" y="232" text-anchor="middle" class="phase-txt">PHASE 2</text>
+  <text x="98" y="250" text-anchor="middle" class="phase-txt">AUTOMATED</text>
+  <text x="98" y="265" text-anchor="middle" class="phase-txt">BASELINES</text>
+
+  <!-- Two parallel baseline branches -->
+  <rect x="275" y="196" width="250" height="86" class="box"/>
+  <text x="400" y="219" text-anchor="middle" class="h-txt">Baseline A: Raw YOLO26n</text>
+  <text x="400" y="238" text-anchor="middle" class="b-txt">Trained 25 epochs (imgsz=320)</text>
+  <text x="400" y="254" text-anchor="middle" class="b-txt">One-to-many head (end2end=False)</text>
+  <text x="400" y="270" text-anchor="middle" class="b-txt">Global cutoff: conf=0.25, IoU=0.60</text>
+
+  <rect x="555" y="196" width="250" height="86" class="box"/>
+  <text x="680" y="219" text-anchor="middle" class="h-txt">Baseline B: Blind 10px Script</text>
+  <text x="680" y="238" text-anchor="middle" class="b-txt">Auto-merges boxes within 10 px</text>
+  <text x="680" y="254" text-anchor="middle" class="b-txt">Over-merges thin crazing cracks</text>
+  <text x="680" y="270" text-anchor="middle" class="b-txt">mAP@0.5 drops 70.09% &#8594; 67.56%</text>
+
+  <!-- Side Callout: Diagnosed Failures -->
+  <rect x="855" y="196" width="240" height="86" class="box-side"/>
+  <text x="975" y="218" text-anchor="middle" class="h-txt">Diagnosed Bottlenecks</text>
+  <text x="870" y="237" class="s-txt">&#8226; crazing Recall only 5.19%</text>
+  <text x="870" y="253" class="s-txt">&#8226; 66.8% of FPs are LocConflicts</text>
+  <text x="870" y="269" class="s-txt">&#8226; Single global 0.25 cutoff fails</text>
+
+  <!-- Connectors Phase 1 -> Phase 2 -->
+  <path d="M 540 160 L 540 178 L 400 178 L 400 194" class="conn" marker-end="url(#arrow)"/>
+  <path d="M 540 178 L 680 178 L 680 194" class="conn" marker-end="url(#arrow)"/>
+  <line x1="805" y1="239" x2="853" y2="239" class="conn" marker-end="url(#arrow)"/>
+
+  <!-- ==================== PHASE 3: 5-VIEW VA WORKSPACE ==================== -->
+  <rect x="26" y="346" width="144" height="72" class="phase-box"/>
+  <text x="98" y="373" text-anchor="middle" class="phase-txt">PHASE 3</text>
+  <text x="98" y="391" text-anchor="middle" class="phase-txt">5-VIEW VA</text>
+  <text x="98" y="407" text-anchor="middle" class="phase-txt">DIAGNOSIS</text>
+
+  <!-- Outer container for coordinated views -->
+  <rect x="235" y="318" width="598" height="148" class="box-va"/>
+  <text x="534" y="339" text-anchor="middle" class="h-txt">Coordinated Visual Analytics Workspace (Interactive Evidence &amp; Calibration)</text>
+
+  <!-- Row 1 of 5 views: V1, V2, V3 -->
+  <rect x="248" y="350" width="180" height="48" class="box"/>
+  <text x="338" y="370" text-anchor="middle" class="h-txt">V1. UMAP Feature Map</text>
+  <text x="338" y="387" text-anchor="middle" class="s-txt">Lasso-brush confused clusters</text>
+
+  <rect x="444" y="350" width="180" height="48" class="box"/>
+  <text x="534" y="370" text-anchor="middle" class="h-txt">V2. Confusion &amp; TIDE</text>
+  <text x="534" y="387" text-anchor="middle" class="s-txt">Click error cells to filter queue</text>
+
+  <rect x="640" y="350" width="180" height="48" class="box"/>
+  <text x="730" y="370" text-anchor="middle" class="h-txt">V3. HTML5 Box Editor</text>
+  <text x="730" y="387" text-anchor="middle" class="s-txt">Drag, merge, relabel, flag hard</text>
+
+  <!-- Row 2 of 5 views: V4, V5 -->
+  <rect x="248" y="408" width="278" height="48" class="box"/>
+  <text x="387" y="428" text-anchor="middle" class="h-txt">V4. Per-Class Conf &amp; NMS Sliders</text>
+  <text x="387" y="445" text-anchor="middle" class="s-txt">Live OpenCV NMS re-eval (&lt; 65 ms, 0 s retrain)</text>
+
+  <rect x="542" y="408" width="278" height="48" class="box"/>
+  <text x="681" y="428" text-anchor="middle" class="h-txt">V5. Provenance &amp; Delta View</text>
+  <text x="681" y="445" text-anchor="middle" class="s-txt">Compare Before vs After runs &amp; trigger retrain</text>
+
+  <!-- Arrows inside Phase 3 -->
+  <line x1="428" y1="374" x2="442" y2="374" class="conn-va" marker-end="url(#arrowTeal)"/>
+  <line x1="624" y1="374" x2="638" y2="374" class="conn-va" marker-end="url(#arrowTeal)"/>
+
+  <!-- Side Callout: Stage 1 Fast Gain -->
+  <rect x="855" y="346" width="240" height="92" class="box-side"/>
+  <text x="975" y="368" text-anchor="middle" class="h-txt">VA Stage 1 (Fast Loop)</text>
+  <text x="870" y="388" class="s-txt">&#8226; Threshold calibration only</text>
+  <text x="870" y="404" class="s-txt">&#8226; Latency: 53.4 ms (no retrain)</text>
+  <text x="870" y="420" class="s-txt">&#8226; Recall: 64.4% &#8594; 73.2%</text>
+
+  <!-- Connectors Phase 2 -> Phase 3 -->
+  <path d="M 400 282 L 400 300 L 540 300 L 540 316" class="conn" marker-end="url(#arrow)"/>
+  <path d="M 680 282 L 680 300 L 540 300" class="conn"/>
+  <line x1="833" y1="392" x2="853" y2="392" class="conn-va" marker-end="url(#arrowTeal)"/>
+
+  <!-- ==================== PHASE 4: CLOSED-LOOP FEEDBACK & DEPLOYMENT ==================== -->
+  <rect x="26" y="520" width="144" height="68" class="phase-box"/>
+  <text x="98" y="546" text-anchor="middle" class="phase-txt">PHASE 4</text>
+  <text x="98" y="564" text-anchor="middle" class="phase-txt">FEEDBACK &amp;</text>
+  <text x="98" y="579" text-anchor="middle" class="phase-txt">RETRAINING</text>
+
+  <rect x="275" y="502" width="530" height="86" class="box"/>
+  <text x="540" y="525" text-anchor="middle" class="h-txt">Versioned Training Update &amp; Incremental YOLO26n Fine-Tuning</text>
+  <text x="540" y="545" text-anchor="middle" class="b-txt">1) Guarded training-only box audit (2 duplicates removed, 50 compactness-safe merges)</text>
+  <text x="540" y="562" text-anchor="middle" class="b-txt">2) Oversample 454 flagged hard training images  +  3) Fine-tune 15 epochs from Baseline A</text>
+  <text x="540" y="579" text-anchor="middle" class="b-txt">4) Pair improved weights with calibrated per-class thresholds + VACP state/action API</text>
+
+  <!-- Side Callout: Live Upload + OOD Gate -->
+  <rect x="855" y="502" width="240" height="86" class="box-side"/>
+  <text x="975" y="524" text-anchor="middle" class="h-txt">Live Upload &amp; OOD Gate</text>
+  <text x="870" y="543" class="s-txt">&#8226; Checks color, saturation &amp; texture</text>
+  <text x="870" y="559" class="s-txt">&#8226; Rejects non-steel photos safely</text>
+  <text x="870" y="575" class="s-txt">&#8226; Side-by-side Base vs VA preview</text>
+
+  <line x1="540" y1="466" x2="540" y2="500" class="conn-va" marker-end="url(#arrowTeal)"/>
+  <line x1="805" y1="545" x2="853" y2="545" class="conn" marker-end="url(#arrow)"/>
+
+  <!-- Closed-Loop Feedback Return Arrow (Phase 4 -> Phase 3) -->
+  <path d="M 275 545 L 198 545 L 198 392 L 233 392" class="conn-va" marker-end="url(#arrowTeal)"/>
+  <text x="190" y="472" text-anchor="middle" transform="rotate(-90 190 472)" class="loop-txt">Iterative VA Loop</text>
+
+  <!-- ==================== PHASE 5 / FINAL VERIFIED OUTCOME ==================== -->
+  <rect x="26" y="654" width="144" height="58" class="phase-box"/>
+  <text x="98" y="679" text-anchor="middle" class="phase-txt">VERIFIED</text>
+  <text x="98" y="697" text-anchor="middle" class="phase-txt">EVALUATION</text>
+
+  <rect x="235" y="630" width="598" height="106" class="box-final"/>
+  <text x="534" y="654" text-anchor="middle" class="h-txt">Final Leak-Free Results on Untouched 354-Image Validation Set (836 Raw GT Boxes)</text>
+
+  <!-- Four compact metric boxes inside final bar -->
+  <rect x="249" y="668" width="134" height="54" class="box"/>
+  <text x="316" y="690" text-anchor="middle" class="h-txt">mAP@0.5: 73.43%</text>
+  <text x="316" y="709" text-anchor="middle" class="s-txt">+3.34 pp vs Base A</text>
+
+  <rect x="394" y="668" width="134" height="54" class="box"/>
+  <text x="461" y="690" text-anchor="middle" class="h-txt">Recall: 78.38%</text>
+  <text x="461" y="709" text-anchor="middle" class="s-txt">+13.98 pp vs Base A</text>
+
+  <rect x="539" y="668" width="134" height="54" class="box"/>
+  <text x="606" y="690" text-anchor="middle" class="h-txt">FNR: 21.62%</text>
+  <text x="606" y="709" text-anchor="middle" class="s-txt">-39.3% relative drop</text>
+
+  <rect x="684" y="668" width="136" height="54" class="box"/>
+  <text x="752" y="690" text-anchor="middle" class="h-txt">Crazing: 54.81%</text>
+  <text x="752" y="709" text-anchor="middle" class="s-txt">&gt;10.5x recall gain</text>
+
+  <!-- Side Callout: Portability -->
+  <rect x="855" y="646" width="240" height="74" class="box-side"/>
+  <text x="975" y="668" text-anchor="middle" class="h-txt">Portable Deployment</text>
+  <text x="870" y="687" class="s-txt">&#8226; Relative-path FastAPI bundle</text>
+  <text x="870" y="703" class="s-txt">&#8226; Runs on GPU PC or CPU laptop</text>
+
+  <line x1="540" y1="588" x2="540" y2="628" class="conn" marker-end="url(#arrow)"/>
+  <line x1="833" y1="683" x2="853" y2="683" class="conn" marker-end="url(#arrow)"/>
+
+  <!-- Footer Note -->
+  <text x="540" y="768" text-anchor="middle" class="s-txt">Every stage executes reproducibly via run_all_experiments.py and va_app/server.py with zero validation-set leakage.</text>
+</svg>
