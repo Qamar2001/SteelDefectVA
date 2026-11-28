@@ -1,0 +1,51 @@
+# Virtual environments & Python caches
+venv/
+venv_laptop/
+venv_local/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Nested external repo & large training scratch folders
+SteelDefectYOLO/
+experiments/datasets/
+experiments/yolo_runs/
+results/
+tmp_chrome_*/
+
+# Local course presentation & personal study files (keep repo focused & clean)
+presentation/
+VA_Steel_Defect_Complete_Study_Guide.docx
+CONTEXT.md
+proposal.md
+literature.md
+existing_pipeline.md
+speaker_script.md
+speaker_script_clean.md
+qa_prep.md
+build_presentation.py
+build_clean_presentation.py
+build_word_guide.py
+generate_slide_assets.py
+extract_baseline_results.py
+analyze_sensitivity.py
+paper/main_university_submission.*
+
+# User runtime edits & temporary retraining scratch inside va_app
+va_app/edits_store/
+
+# Raw Pascal VOC XMLs (YOLO .txt labels are already included & lightweight)
+NEU-DET/annotations/
+NEU-DET/annotations_clean/
+NEU-DET/labels.cache
+
+# LaTeX build intermediates
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz

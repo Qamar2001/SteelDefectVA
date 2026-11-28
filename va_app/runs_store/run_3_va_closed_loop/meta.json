@@ -1,0 +1,328 @@
+{
+  "run_id": "run_3_va_closed_loop",
+  "label": "VA Stage 2 (Full Closed-Loop VA)",
+  "description": "Training-only VA label audit + hard-example oversampling + 15-ep fine-tuning + per-class thresholds.",
+  "parent_id": "run_2_va_thresholds",
+  "created_at": "2026-11-28T16:14:02.416698",
+  "train_time_sec": 310.3,
+  "umap_time_ms": 1239.3,
+  "eval_latency_ms": 58.45,
+  "weights_rel": "va_app/runs_store/run_3_va_closed_loop/best.pt",
+  "thresholds": {
+    "crazing": {
+      "conf": 0.08,
+      "iou": 0.45
+    },
+    "inclusion": {
+      "conf": 0.18,
+      "iou": 0.55
+    },
+    "patches": {
+      "conf": 0.3,
+      "iou": 0.45
+    },
+    "pitted_surface": {
+      "conf": 0.2,
+      "iou": 0.45
+    },
+    "rolled-in_scale": {
+      "conf": 0.12,
+      "iou": 0.45
+    },
+    "scratches": {
+      "conf": 0.3,
+      "iou": 0.45
+    }
+  },
+  "overall": {
+    "precision": 0.5868,
+    "recall": 0.7838,
+    "f1": 0.6711,
+    "FNR_percent": 21.62,
+    "FDR_percent": 41.32,
+    "tp": 656,
+    "fp": 462,
+    "fn": 181,
+    "loc_conflict": 328,
+    "bkg_fp": 132,
+    "miscls": 2,
+    "mAP50": 0.7343,
+    "mAP50_95": 0.4082
+  },
+  "per_class": {
+    "crazing": {
+      "precision": 0.296,
+      "recall": 0.5481,
+      "f1": 0.3844,
+      "FNR_percent": 45.19,
+      "FDR_percent": 70.4,
+      "tp": 74,
+      "fp": 176,
+      "fn": 61,
+      "loc_conflict": 149,
+      "bkg_fp": 26,
+      "miscls": 1,
+      "gt_total": 135,
+      "mAP50": 0.3926,
+      "mAP50_95": 0.1334
+    },
+    "inclusion": {
+      "precision": 0.5895,
+      "recall": 0.84,
+      "f1": 0.6928,
+      "FNR_percent": 16.0,
+      "FDR_percent": 41.05,
+      "tp": 168,
+      "fp": 117,
+      "fn": 32,
+      "loc_conflict": 55,
+      "bkg_fp": 62,
+      "miscls": 0,
+      "gt_total": 200,
+      "mAP50": 0.7931,
+      "mAP50_95": 0.4192
+    },
+    "patches": {
+      "precision": 0.8556,
+      "recall": 0.884,
+      "f1": 0.8696,
+      "FNR_percent": 11.6,
+      "FDR_percent": 14.44,
+      "tp": 160,
+      "fp": 27,
+      "fn": 21,
+      "loc_conflict": 15,
+      "bkg_fp": 11,
+      "miscls": 1,
+      "gt_total": 181,
+      "mAP50": 0.9261,
+      "mAP50_95": 0.6017
+    },
+    "pitted_surface": {
+      "precision": 0.8077,
+      "recall": 0.7975,
+      "f1": 0.8025,
+      "FNR_percent": 20.25,
+      "FDR_percent": 19.23,
+      "tp": 63,
+      "fp": 15,
+      "fn": 16,
+      "loc_conflict": 13,
+      "bkg_fp": 2,
+      "miscls": 0,
+      "gt_total": 79,
+      "mAP50": 0.824,
+      "mAP50_95": 0.5197
+    },
+    "rolled-in_scale": {
+      "precision": 0.4293,
+      "recall": 0.6855,
+      "f1": 0.528,
+      "FNR_percent": 31.45,
+      "FDR_percent": 57.07,
+      "tp": 85,
+      "fp": 113,
+      "fn": 39,
+      "loc_conflict": 92,
+      "bkg_fp": 21,
+      "miscls": 0,
+      "gt_total": 124,
+      "mAP50": 0.5164,
+      "mAP50_95": 0.236
+    },
+    "scratches": {
+      "precision": 0.8833,
+      "recall": 0.8983,
+      "f1": 0.8908,
+      "FNR_percent": 10.17,
+      "FDR_percent": 11.67,
+      "tp": 106,
+      "fp": 14,
+      "fn": 12,
+      "loc_conflict": 4,
+      "bkg_fp": 10,
+      "miscls": 0,
+      "gt_total": 118,
+      "mAP50": 0.9534,
+      "mAP50_95": 0.5394
+    }
+  },
+  "confusion_matrix": [
+    [
+      74,
+      1,
+      0,
+      0,
+      0,
+      0,
+      175
+    ],
+    [
+      0,
+      168,
+      0,
+      0,
+      0,
+      0,
+      117
+    ],
+    [
+      0,
+      0,
+      160,
+      1,
+      0,
+      0,
+      26
+    ],
+    [
+      0,
+      0,
+      0,
+      63,
+      0,
+      0,
+      15
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      85,
+      0,
+      113
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      106,
+      14
+    ],
+    [
+      61,
+      31,
+      21,
+      15,
+      39,
+      12,
+      0
+    ]
+  ],
+  "audit_stats": {
+    "train_images_audited": 1416,
+    "duplicates_removed": 2,
+    "selective_merges": 50,
+    "hard_examples_flagged": 454,
+    "hard_by_class": {
+      "crazing": 233,
+      "inclusion": 29,
+      "patches": 4,
+      "pitted_surface": 20,
+      "rolled-in_scale": 162,
+      "scratches": 6
+    },
+    "global_0.25_eval_overall": {
+      "precision": 0.7087,
+      "recall": 0.6655,
+      "f1": 0.6864,
+      "FNR_percent": 33.45,
+      "FDR_percent": 29.13,
+      "tp": 557,
+      "fp": 229,
+      "fn": 280,
+      "loc_conflict": 151,
+      "bkg_fp": 77,
+      "miscls": 1
+    },
+    "global_0.25_eval_per_class": {
+      "crazing": {
+        "precision": 0.4737,
+        "recall": 0.1333,
+        "f1": 0.2081,
+        "FNR_percent": 86.67,
+        "FDR_percent": 52.63,
+        "tp": 18,
+        "fp": 20,
+        "fn": 117,
+        "loc_conflict": 17,
+        "bkg_fp": 3,
+        "miscls": 0,
+        "gt_total": 135
+      },
+      "inclusion": {
+        "precision": 0.6422,
+        "recall": 0.745,
+        "f1": 0.6898,
+        "FNR_percent": 25.5,
+        "FDR_percent": 35.78,
+        "tp": 149,
+        "fp": 83,
+        "fn": 51,
+        "loc_conflict": 45,
+        "bkg_fp": 38,
+        "miscls": 0,
+        "gt_total": 200
+      },
+      "patches": {
+        "precision": 0.81,
+        "recall": 0.895,
+        "f1": 0.8504,
+        "FNR_percent": 10.5,
+        "FDR_percent": 19.0,
+        "tp": 162,
+        "fp": 38,
+        "fn": 19,
+        "loc_conflict": 22,
+        "bkg_fp": 15,
+        "miscls": 1,
+        "gt_total": 181
+      },
+      "pitted_surface": {
+        "precision": 0.7848,
+        "recall": 0.7848,
+        "f1": 0.7848,
+        "FNR_percent": 21.52,
+        "FDR_percent": 21.52,
+        "tp": 62,
+        "fp": 17,
+        "fn": 17,
+        "loc_conflict": 16,
+        "bkg_fp": 1,
+        "miscls": 0,
+        "gt_total": 79
+      },
+      "rolled-in_scale": {
+        "precision": 0.56,
+        "recall": 0.4516,
+        "f1": 0.5,
+        "FNR_percent": 54.84,
+        "FDR_percent": 44.0,
+        "tp": 56,
+        "fp": 44,
+        "fn": 68,
+        "loc_conflict": 39,
+        "bkg_fp": 5,
+        "miscls": 0,
+        "gt_total": 124
+      },
+      "scratches": {
+        "precision": 0.8029,
+        "recall": 0.9322,
+        "f1": 0.8627,
+        "FNR_percent": 6.78,
+        "FDR_percent": 19.71,
+        "tp": 110,
+        "fp": 27,
+        "fn": 8,
+        "loc_conflict": 12,
+        "bkg_fp": 15,
+        "miscls": 0,
+        "gt_total": 118
+      }
+    }
+  }
+}

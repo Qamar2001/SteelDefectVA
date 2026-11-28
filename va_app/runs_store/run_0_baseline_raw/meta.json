@@ -1,0 +1,216 @@
+{
+  "run_id": "run_0_baseline_raw",
+  "label": "Baseline A (Raw Automated)",
+  "description": "YOLO26n (25 ep) trained on raw NEU-DET labels with fixed global conf=0.25, NMS IoU=0.60.",
+  "parent_id": null,
+  "created_at": "2026-11-28T16:00:15.833921",
+  "train_time_sec": 407.2,
+  "umap_time_ms": 10298.6,
+  "eval_latency_ms": 116.57,
+  "weights_rel": "va_app/runs_store/run_0_baseline_raw/best.pt",
+  "thresholds": {
+    "crazing": {
+      "conf": 0.25,
+      "iou": 0.6
+    },
+    "inclusion": {
+      "conf": 0.25,
+      "iou": 0.6
+    },
+    "patches": {
+      "conf": 0.25,
+      "iou": 0.6
+    },
+    "pitted_surface": {
+      "conf": 0.25,
+      "iou": 0.6
+    },
+    "rolled-in_scale": {
+      "conf": 0.25,
+      "iou": 0.6
+    },
+    "scratches": {
+      "conf": 0.25,
+      "iou": 0.6
+    }
+  },
+  "overall": {
+    "precision": 0.6858,
+    "recall": 0.644,
+    "f1": 0.6642,
+    "FNR_percent": 35.6,
+    "FDR_percent": 31.42,
+    "tp": 539,
+    "fp": 247,
+    "fn": 298,
+    "loc_conflict": 165,
+    "bkg_fp": 80,
+    "miscls": 2,
+    "mAP50": 0.7009,
+    "mAP50_95": 0.3892
+  },
+  "per_class": {
+    "crazing": {
+      "precision": 0.2414,
+      "recall": 0.0519,
+      "f1": 0.0854,
+      "FNR_percent": 94.81,
+      "FDR_percent": 75.86,
+      "tp": 7,
+      "fp": 22,
+      "fn": 128,
+      "loc_conflict": 16,
+      "bkg_fp": 6,
+      "miscls": 0,
+      "gt_total": 135,
+      "mAP50": 0.3108,
+      "mAP50_95": 0.1031
+    },
+    "inclusion": {
+      "precision": 0.693,
+      "recall": 0.745,
+      "f1": 0.7181,
+      "FNR_percent": 25.5,
+      "FDR_percent": 30.7,
+      "tp": 149,
+      "fp": 66,
+      "fn": 51,
+      "loc_conflict": 40,
+      "bkg_fp": 25,
+      "miscls": 1,
+      "gt_total": 200,
+      "mAP50": 0.7738,
+      "mAP50_95": 0.4115
+    },
+    "patches": {
+      "precision": 0.756,
+      "recall": 0.8729,
+      "f1": 0.8103,
+      "FNR_percent": 12.71,
+      "FDR_percent": 24.4,
+      "tp": 158,
+      "fp": 51,
+      "fn": 23,
+      "loc_conflict": 25,
+      "bkg_fp": 25,
+      "miscls": 1,
+      "gt_total": 181,
+      "mAP50": 0.9152,
+      "mAP50_95": 0.6018
+    },
+    "pitted_surface": {
+      "precision": 0.7468,
+      "recall": 0.7468,
+      "f1": 0.7468,
+      "FNR_percent": 25.32,
+      "FDR_percent": 25.32,
+      "tp": 59,
+      "fp": 20,
+      "fn": 20,
+      "loc_conflict": 18,
+      "bkg_fp": 2,
+      "miscls": 0,
+      "gt_total": 79,
+      "mAP50": 0.8261,
+      "mAP50_95": 0.5106
+    },
+    "rolled-in_scale": {
+      "precision": 0.5,
+      "recall": 0.4597,
+      "f1": 0.479,
+      "FNR_percent": 54.03,
+      "FDR_percent": 50.0,
+      "tp": 57,
+      "fp": 57,
+      "fn": 67,
+      "loc_conflict": 50,
+      "bkg_fp": 7,
+      "miscls": 0,
+      "gt_total": 124,
+      "mAP50": 0.4592,
+      "mAP50_95": 0.2001
+    },
+    "scratches": {
+      "precision": 0.7786,
+      "recall": 0.9237,
+      "f1": 0.845,
+      "FNR_percent": 7.63,
+      "FDR_percent": 22.14,
+      "tp": 109,
+      "fp": 31,
+      "fn": 9,
+      "loc_conflict": 16,
+      "bkg_fp": 15,
+      "miscls": 0,
+      "gt_total": 118,
+      "mAP50": 0.9201,
+      "mAP50_95": 0.5079
+    }
+  },
+  "confusion_matrix": [
+    [
+      7,
+      0,
+      0,
+      0,
+      0,
+      0,
+      22
+    ],
+    [
+      0,
+      149,
+      0,
+      1,
+      0,
+      0,
+      65
+    ],
+    [
+      0,
+      0,
+      158,
+      1,
+      0,
+      0,
+      50
+    ],
+    [
+      0,
+      0,
+      0,
+      59,
+      0,
+      0,
+      20
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      57,
+      0,
+      57
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      109,
+      31
+    ],
+    [
+      128,
+      51,
+      23,
+      18,
+      67,
+      9,
+      0
+    ]
+  ],
+  "audit_stats": {}
+}

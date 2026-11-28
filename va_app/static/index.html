@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SteelDefectVA | Interactive Visual Analytics for Steel Inspection</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">VA</div>
+      <div>
+        <div class="brand-title">SteelDefectVA</div>
+        <div class="brand-sub">Human-in-the-Loop Visual Analytics for Steel Surface Inspection (NEU-DET)</div>
+      </div>
+    </div>
+
+    <div class="nav-controls">
+      <label class="ctrl-group">Active Run
+        <select id="runSelect" class="ctrl-select"></select>
+      </label>
+      <label class="ctrl-group">Baseline
+        <select id="baseRunSelect" class="ctrl-select"></select>
+      </label>
+      <span id="hwPill" class="pill"><span class="live-dot"></span><span id="hwText">Loading...</span></span>
+      <span id="latencyPill" class="pill pill-ms">NMS: -- ms</span>
+      <div class="tab-switcher">
+        <button id="tabVaBtn" class="tab-btn active" onclick="switchTab('va')">5-View Workspace</button>
+        <button id="tabUploadBtn" class="tab-btn" onclick="switchTab('upload')">Live Image Test</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TAB 1: 5-VIEW COORDINATED VISUAL ANALYTICS WORKSPACE -->
+  <div id="vaTab">
+    <!-- LIVE KPI STRIP -->
+    <section class="kpi-strip animate-in">
+      <div class="kpi-card" style="--accent:#3b82f6;">
+        <div class="kpi-label">mAP@0.5</div>
+        <div id="kpiMap" class="kpi-value">--%</div>
+        <div id="kpiMap95" class="kpi-sub">mAP@0.5:0.95: --%</div>
+      </div>
+      <div class="kpi-card" style="--accent:#10b981;">
+        <div class="kpi-label">Overall Recall</div>
+        <div id="kpiRecall" class="kpi-value">--%</div>
+        <div id="kpiFnr" class="kpi-sub">Missed Rate (FNR): --%</div>
+      </div>
+      <div class="kpi-card" style="--accent:#06b6d4;">
+        <div class="kpi-label">Overall Precision</div>
+        <div id="kpiPrec" class="kpi-value">--%</div>
+        <div id="kpiFdr" class="kpi-sub">False Discovery: --%</div>
+      </div>
+      <div class="kpi-card" style="--accent:#6366f1;">
+        <div class="kpi-label">F1 Score</div>
+        <div id="kpiF1" class="kpi-value">--%</div>
+        <div id="kpiTpFn" class="kpi-sub">TP: -- | FN: --</div>
+      </div>
+      <div class="kpi-card" style="--accent:#f59e0b;">
+        <div class="kpi-label">Box Overlap Conflicts</div>
+        <div id="kpiLoc" class="kpi-value">--</div>
+        <div id="kpiFpSub" class="kpi-sub">0.10 to 0.50 IoU</div>
+      </div>
+      <div class="kpi-card" style="--accent:#14b8a6;">
+        <div class="kpi-label">Saved Edits</div>
+        <div id="kpiEdits" class="kpi-value">0</div>
+        <div id="kpiHard" class="kpi-sub">0 hard cases flagged</div>
+      </div>
+    </section>
+
+    <main class="workspace-grid">
+      <!-- ROW 1: V1 | V2 | V3 -->
+      <div class="row-top animate-in delay-1">
+        <!-- VIEW 1 -->
+        <section class="view-card">
+          <div class="view-header">
+            <span class="view-title">1. Feature Embedding Map</span>
+            <button class="btn btn-sm" onclick="clearFilters()">Reset Filter</button>
+          </div>
+          <div class="view-body">
+            <span class="view-hint">Lasso-select any cluster of dots to inspect visually similar errors in View 3.</span>
+            <div id="umapPlot" style="width:100%;height:335px;"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 2 -->
+        <section class="view-card">
+          <div class="view-header">
+            <span class="view-title">2. Confusion &amp; Error Matrix</span>
+            <div style="display:flex;gap:4px;">
+              <button id="v2CmBtn" class="btn btn-sm btn-teal" onclick="setV2Mode('cm')">Matrix</button>
+              <button id="v2TideBtn" class="btn btn-sm" onclick="setV2Mode('tide')">Error Bars</button>
+            </div>
+          </div>
+          <div class="view-body">
+            <span class="view-hint">Click any cell (such as missed crazing) to filter the image queue.</span>
+            <div id="cmPlot" style="width:100%;height:335px;"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3 -->
+        <section class="view-card">
+          <div class="view-header">
+            <span class="view-title">3. Image &amp; Box Editor</span>
+            <span id="v3StemTag" class="view-tag">Select Image</span>
+          </div>
+          <div class="view-body">
+            <div id="filterBanner" class="filter-banner hidden">
+              <span id="filterText">Filtered slice</span>
+              <button class="btn btn-sm" onclick="clearFilters()">Clear</button>
+            </div>
+
+            <div class="editor-layout">
+              <div>
+                <div style="font-size:11px;font-weight:700;color:#cbd5e1;margin-bottom:5px;">Priority Queue (<span id="queueCount">0</span>)</div>
+                <div id="queueList" class="queue-list"></div>
+              </div>
+
+              <div class="canvas-wrap">
+                <div style="display:flex;justify-content:space-between;width:100%;font-size:11px;color:#cbd5e1;">
+                  <span><span style="color:#10b981;font-weight:700;">&#9632; Ground Truth</span> &nbsp;<span style="color:#f59e0b;font-weight:700;">&#9645; Predicted</span></span>
+                  <label style="cursor:pointer;"><input type="checkbox" id="showRulePreview" onchange="redrawCanvas()" /> 10px Rule Overlay</label>
+                </div>
+                <canvas id="boxCanvas" width="276" height="276"></canvas>
+                <div id="liveIouBar" style="font-size:11px;color:#fde68a;font-weight:600;text-align:center;">Drag green box corners to adjust and watch IoU update live</div>
+
+                <div class="edit-toolbar">
+                  <button class="btn btn-sm btn-teal" onclick="acceptTopPred()">Accept Pred</button>
+                  <button class="btn btn-sm btn-amber" onclick="mergeOverlappingGT()">Merge GT</button>
+                  <select id="relabelSelect" class="ctrl-select" style="padding:3px 6px;font-size:11px;">
+                    <option value="crazing">crazing</option>
+                    <option value="inclusion">inclusion</option>
+                    <option value="patches">patches</option>
+                    <option value="pitted_surface">pitted_surface</option>
+                    <option value="rolled-in_scale">rolled-in_scale</option>
+                    <option value="scratches">scratches</option>
+                  </select>
+                  <button class="btn btn-sm" onclick="relabelSelectedGT()">Relabel</button>
+                  <button class="btn btn-sm btn-red" onclick="deleteSelectedGT()">Delete</button>
+                  <button id="hardFlagBtn" class="btn btn-sm" onclick="toggleHardFlag()">Flag Hard Case</button>
+                  <button class="btn btn-sm btn-primary" onclick="commitBoxEdits()">Save Edits</button>
+                </div>
+
+                <div class="neighbors-strip">
+                  <span style="font-size:10px;font-weight:700;color:#94a3b8;min-width:60px;">Similar TPs:</span>
+                  <div id="neighborsContainer" style="display:flex;gap:6px;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ROW 2: V4 | V5 -->
+      <div class="row-bottom animate-in delay-2">
+        <!-- VIEW 4 -->
+        <section class="view-card">
+          <div class="view-header">
+            <span class="view-title">4. Per-Class Threshold Calibration</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-sm" onclick="resetGlobalThresholds()">Reset 0.25</button>
+              <button class="btn btn-sm btn-teal" onclick="saveActiveThresholds()">Save Thresholds</button>
+            </div>
+          </div>
+          <div class="view-body">
+            <div id="slidersGrid" class="sliders-grid"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;">
+              <span class="view-hint">Confidence score histogram for selected class:</span>
+              <select id="histClassSelect" class="ctrl-select" style="padding:3px 8px;font-size:11px;" onchange="renderConfHist()"></select>
+            </div>
+            <div id="confHistPlot" style="width:100%;height:188px;"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 5 -->
+        <section class="view-card">
+          <div class="view-header">
+            <span class="view-title">5. Run History, Retraining &amp; Delta View</span>
+            <span class="view-tag">Before vs After</span>
+          </div>
+          <div class="view-body">
+            <div id="provChain" class="prov-chain"></div>
+            <div id="deltaPlot" style="width:100%;height:205px;"></div>
+
+            <div class="retrain-bar">
+              <div>
+                <div style="font-weight:700;font-size:12px;color:#fff;">Feedback Retraining Loop</div>
+                <div id="retrainMsg" style="font-size:11px;color:#94a3b8;">Fine-tune YOLO26n using your saved box edits and flagged hard cases</div>
+              </div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <select id="retrainMode" class="ctrl-select">
+                  <option value="quick_demo">Quick Demo (2 ep, CPU-friendly)</option>
+                  <option value="full">Full Fine-Tune (10 ep, GPU)</option>
+                </select>
+                <button id="retrainBtn" class="btn btn-amber" onclick="triggerRetrain()">Apply Feedback &amp; Retrain</button>
+              </div>
+              <div class="progress-track"><div id="retrainProgress" class="progress-fill"></div></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- TAB 2: LIVE UPLOAD & STEEL SURFACE DOMAIN GATE -->
+  <div id="uploadTab" class="upload-panel hidden">
+    <div id="dropZone" class="upload-box animate-in">
+      <h2 style="margin:0 0 8px;color:#fff;font-size:20px;">Live Steel Surface Inspection</h2>
+      <p style="margin:0 0 16px;color:#94a3b8;max-width:720px;margin-left:auto;margin-right:auto;line-height:1.5;">
+        Drop or upload a grayscale steel strip photo to compare <strong>Baseline A (Global 0.25)</strong> side by side with your
+        <strong>VA-Improved Model (Live Per-Class Thresholds)</strong>. Non-steel images such as color photos or screenshots are automatically caught by the Steel Surface Gate.
+      </p>
+      <div style="display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;">
+        <input type="file" id="uploadInput" accept="image/*" style="color:#cbd5e1;" />
+        <label style="color:#cbd5e1;font-size:12px;cursor:pointer;">
+          <input type="checkbox" id="overrideOodCheck" /> Override steel check
+        </label>
+        <button class="btn btn-teal" onclick="runUploadPredict()">Inspect Image</button>
+      </div>
+      <div style="margin-top:16px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
+        <span style="color:#94a3b8;font-size:11.5px;align-self:center;">Try built-in steel samples:</span>
+        <button class="btn btn-sm" onclick="testSampleStem('crazing_105')">Crazing</button>
+        <button class="btn btn-sm" onclick="testSampleStem('rolled-in_scale_23')">Rolled-in Scale</button>
+        <button class="btn btn-sm" onclick="testSampleStem('inclusion_62')">Inclusion</button>
+        <button class="btn btn-sm" onclick="testSampleStem('scratches_18')">Scratches</button>
+      </div>
+    </div>
+
+    <div id="oodBanner" class="hidden"></div>
+
+    <div id="uploadResultsGrid" class="compare-grid hidden">
+      <div class="compare-card">
+        <h3 style="margin:0;color:#fda4af;">Baseline Automated Model (Global 0.25)</h3>
+        <div id="baseUploadMeta" style="font-size:11.5px;color:#94a3b8;margin-top:4px;"></div>
+        <img id="baseUploadImg" src="" alt="Baseline Output" />
+        <table class="det-table" id="baseUploadTable"></table>
+      </div>
+      <div class="compare-card" style="border-color:rgba(20,184,166,0.5);">
+        <h3 style="margin:0;color:#5eead4;">VA-Improved Model (Calibrated Thresholds)</h3>
+        <div id="vaUploadMeta" style="font-size:11.5px;color:#94a3b8;margin-top:4px;"></div>
+        <img id="vaUploadImg" src="" alt="VA Output" />
+        <table class="det-table" id="vaUploadTable"></table>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    SteelDefectVA &bull; Created by Qamar Mehmood (qamarmehmood2001@gmail.com) &bull; Built on NEU-DET &amp; YOLO26n
+  </footer>
+
+  <div id="toast" class="hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

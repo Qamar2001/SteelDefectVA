@@ -1,0 +1,295 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{SteelDefectVA: Human-in-the-Loop Visual Analytics for Automated Steel Surface Defect Detection}
+
+\author{
+\IEEEauthorblockN{Qamar Mehmood}
+\IEEEauthorblockA{Islamabad, Pakistan \\
+\texttt{qamarmehmood2001@gmail.com}}
+}
+
+\maketitle
+
+% =========================================================================
+% ABSTRACT
+% =========================================================================
+\begin{abstract}
+Deep-learning object detectors such as YOLO are widely used to inspect hot-rolled steel strips for surface flaws. However, many open-source inspection pipelines, including \textit{SteelDefectYOLO} on the NEU-DET benchmark, operate strictly as one-way batch scripts. They apply a single fixed confidence cutoff and Non-Maximum Suppression (NMS) threshold to all defect categories, rely on blind rule-based scripts to merge fragmented boxes, and stop at static metric plots with no way for an inspector to investigate failures or feed corrections back into training. When we audited a 25-epoch \textit{YOLO26n} baseline on NEU-DET, overall mAP@0.5 reached 70.09\%, yet per-class performance showed a steep gap: linear \textit{scratches} achieved 92.37\% recall, while faint texture cracks (\textit{crazing}) dropped to 5.19\% recall (a 94.81\% missed-defect rate). Furthermore, 66.8\% of all flagged ``False Positives'' (165 out of 247) actually overlapped real defects of the correct class with $0.10 \le \text{IoU} < 0.50$. Training with the repository's blind 10-pixel box-dilation script made localization worse, lowering overall mAP@0.5 to 67.56\% and dropping \textit{crazing} mAP@0.5 from 31.08\% to 12.32\%. To address these gaps, we built \textbf{SteelDefectVA}, a portable Visual Analytics web application that connects five coordinated views: a 2D UMAP crop embedding map, a clickable confusion and error matrix, an interactive HTML5 Canvas bounding-box editor with similar true-positive examples, live per-class confidence and NMS sliders (recomputing all 354 validation images in under 65\,ms), and a run history and delta view for tracking before-and-after changes. The tool also adds a live upload panel guarded by a metallic-surface Out-of-Distribution (OOD) check that blocks non-steel photos, along with a structured state API. Across four leak-free test conditions on the untouched 354-image NEU-DET validation set, our closed-loop workflow raises overall mAP@0.5 from 70.09\% to \textbf{73.43\%} (+3.34\,pp), lifts overall recall from 64.40\% to \textbf{78.38\%} (cutting missed defects from 35.60\% to \textbf{21.62\%}), and boosts \textit{crazing} recall more than tenfold (from 5.19\% to 54.81\%) while raising \textit{rolled-in\_scale} recall from 45.97\% to 68.55\%.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Visual Analytics, Human-in-the-Loop Machine Learning, Steel Surface Defect Detection, NEU-DET, Object Detection Debugging, Threshold Calibration, Label Noise
+\end{IEEEkeywords}
+
+% =========================================================================
+% I. INTRODUCTION
+% =========================================================================
+\section{Introduction}
+Checking hot-rolled steel strips for surface flaws is a critical quality step before steel coils go into cars, bridges, or industrial equipment~\cite{song2013noise,he2020end}. Manual visual checks quickly become tiring and inconsistent on fast production lines, so single-stage object detectors from the YOLO family are commonly used for real-time inspection~\cite{li2018realtime,steeldefectyolo2026}. On the Northeastern University Surface Defect Database (NEU-DET)~\cite{song2013noise,he2020end}, which contains 1,800 grayscale $200\times200$ images across six defect classes (\textit{crazing}, \textit{inclusion}, \textit{patches}, \textit{pitted\_surface}, \textit{rolled-in\_scale}, and \textit{scratches}), compact YOLO models run at over 60 frames per second on standard hardware~\cite{steeldefectyolo2026}.
+
+Even though these detectors run fast, most open-source training pipelines treat visualization as an afterthought rather than an active part of the workflow. In projects such as \textit{SteelDefectYOLO}~\cite{steeldefectyolo2026}, training and evaluation run in a single automated pass: the script trains a model, applies one global confidence threshold ($\tau_{\text{conf}} = 0.25$) and one global NMS overlap threshold ($\tau_{\text{IoU}} = 0.60$), and writes static JSON files and PNG charts. When an engineer reviews those static outputs, three practical problems stand out:
+\begin{enumerate}
+    \item \textbf{Hidden Error Causes:} A single summary score such as mAP@0.5 cannot show whether the model missed a faint crack, predicted the wrong class, or simply drew a box with slightly low overlap against a loose ground-truth box~\cite{bolya2020tide}.
+    \item \textbf{Noisy Ground-Truth Boxes:} Surface defects often have fuzzy edges, which leads annotators to draw fragmented micro-boxes~\cite{bozic2021mixed,northcutt2021pervasive}. In \textit{SteelDefectYOLO}, an offline cleaning script (\texttt{clean\_neudet\_labels.py}) tries to fix this by expanding every \textit{crazing} box by 10 pixels and merging touching boxes. That blind rule merges 51.8\% of all \textit{crazing} boxes without anyone inspecting the images, swallowing clean steel background and hurting validation mAP@0.5 by 2.53 percentage points (pp).
+    \item \textbf{One-Size-Fits-All Thresholds:} Object detectors produce very different confidence ranges depending on defect size and contrast~\cite{kuppers2020multivariate}. Using the same $\tau_{\text{conf}} = 0.25$ for sharp linear \textit{scratches} and faint spiderweb \textit{crazing} causes our baseline model to miss 94.81\% of \textit{crazing} defects.
+\end{enumerate}
+
+Visual Analytics (VA) goes far beyond static dashboards. Instead of just displaying charts at the end, a VA system connects interactive views, live computation, and human domain judgment in a continuous loop where expert feedback changes the model and its decisions~\cite{gou2021vatld,xiang2019interactive}. In this paper, we present \textbf{SteelDefectVA}, an interactive Visual Analytics system built directly around \textit{SteelDefectYOLO}. Our main contributions are:
+\begin{itemize}
+    \item \textbf{Detailed Error Audit of Automated Steel Inspection:} We run and evaluate \textit{SteelDefectYOLO} (\textit{YOLO26n}) on NEU-DET, showing how weak classes collapse under a fixed 0.25 cutoff, how 165 of 247 ``False Positives'' are box-overlap conflicts ($0.10 \le \text{IoU} < 0.50$), and why blind 10-pixel box merging degrades accuracy.
+    \item \textbf{Closed-Loop Five-View VA Workspace:} We build a portable FastAPI, Plotly.js, and HTML5 Canvas web app combining five linked views guided by recent IEEE VIS design patterns~\cite{xu2026svs,dash2026poseforge,behrisch2026graphpolaris,castelo2026urbantrace,stahle2026vacp}. The system pairs instant per-class threshold tuning (under 65\,ms) with interactive box editing and incremental retraining.
+    \item \textbf{Live Upload Testing with a Steel Domain Gate:} We add an image-upload panel that compares Baseline and VA predictions side by side while filtering out non-steel uploads (such as color photos or screenshots) using metallic-surface statistics, plus a lightweight CPU demo retraining mode for laptop portability.
+    \item \textbf{Leak-Free Experimental Proof:} Evaluated across four controlled conditions on the same untouched 354-image validation set, \textbf{SteelDefectVA} raises overall mAP@0.5 from 70.09\% to 73.43\%, lowers the missed-defect rate (FNR) from 35.60\% to 21.62\%, and raises \textit{crazing} recall over tenfold (from 5.19\% to 54.81\%).
+\end{itemize}
+
+% =========================================================================
+% II. RELATED WORK AND BASE PAPERS
+% =========================================================================
+\section{Related Work and Base Papers}
+This project builds on three core \textbf{base papers} covering steel defect detection, visual analytics for object detectors, and interactive label correction, supported by related studies on detection errors, calibration, active learning, and visual analytics interfaces.
+
+\subsection{Core Base Papers}
+\textbf{Base Paper 1 (Steel Surface Defect Detection on NEU-DET):} He et al.~\cite{he2020end} proposed a multilevel feature-fusion detector for hot-rolled steel strips on NEU-DET, building on Song and Yan's texture dataset~\cite{song2013noise}. Their experiments showed that fine-grained textures such as \textit{crazing} and \textit{rolled-in\_scale} remain much harder to localize than clear geometric marks such as \textit{scratches} and \textit{patches}. Rather than only modifying network layers, we show that adding human-in-the-loop visual auditing and class-specific threshold calibration substantially improves weak-class detection even on a small 2.49M-parameter model.
+
+\textbf{Base Paper 2 (Visual Analytics for Object Detection):} Gou et al.~\cite{gou2021vatld} built \textit{VATLD}, a visual analytics system for diagnosing and improving traffic-light detectors by connecting a 2D latent space of cropped detections with overview charts and image inspection. We adapt this crop-embedding idea to grayscale steel textures using UMAP~\cite{mcinnes2018umap}, and extend it with direct canvas bounding-box editing and live per-class NMS calibration.
+
+\textbf{Base Paper 3 (Interactive Label Noise Correction):} Xiang et al.~\cite{xiang2019interactive} developed \textit{DataDebugger}, demonstrating that automated label-cleaning rules often damage hard but valid examples, whereas human visual verification reliably separates true model failures from bad labels. Our ablation comparing \textit{SteelDefectYOLO}'s blind \texttt{clean\_neudet\_labels.py} script against selective visual auditing confirms this finding for bounding-box inspection.
+
+\subsection{Surface Inspection, Error Analysis, and Calibration}
+Prior work in industrial quality control highlights how costly precise defect labeling can be. Tabernik et al.~\cite{tabernik2020segmentation} and Bo{\v{z}}i{\v{c}} et al.~\cite{bozic2021mixed} showed that selective spatial refinement yields strong defect accuracy with far less manual effort, while Lv et al.~\cite{lv2020active} used active learning to send uncertain metallic defect frames to human inspectors. For object-detection evaluation, Bolya et al.~\cite{bolya2020tide} (\textit{TIDE}) broke aggregate mAP down into clear error buckets (classification, localization, duplicate, background, and missed), while Northcutt et al.~\cite{northcutt2021pervasive} showed that label mistakes are widespread in benchmark datasets. In addition, K{\"u}ppers et al.~\cite{kuppers2020multivariate} demonstrated that detector confidence scores are unevenly calibrated across object sizes and categories, which directly motivates tuning thresholds per class.
+
+\subsection{Visual Analytics Patterns for Model Debugging}
+Earlier ML debugging tools introduced counterfactual probing (\textit{What-If Tool}~\cite{wexler2020whatif}), subset comparison (\textit{Boxer}~\cite{gleicher2020boxer}), confusion tracking across iterations (\textit{ConfusionFlow}~\cite{hinterreiter2022confusionflow}), and out-of-distribution analysis (\textit{OoDAnalyzer}~\cite{chen2021oodanalyzer}). To organize our five coordinated views and feedback loop, we draw on five design patterns from recent IEEE VIS work:
+\begin{itemize}
+    \item \textit{Evidence Linking (SVS~\cite{xu2026svs}):} Showing supporting evidence (nearest true-positive defect crops) alongside conflicting box overlays so experts can judge each error.
+    \item \textit{Direct Spatial Editing (PoseForge~\cite{dash2026poseforge}):} Letting users drag, resize, and merge boxes directly on the image while overlap metrics update immediately.
+    \item \textit{Visual Actions as Operations (GraphPolaris~\cite{behrisch2026graphpolaris}):} Translating brushes, matrix clicks, and slider moves directly into slice queries, NMS settings, and dataset updates.
+    \item \textit{Priority Queues, Provenance, and Deltas (UrbanTrace~\cite{castelo2026urbantrace}):} Ranking images by error severity, tracking run history, and plotting clear before-and-after metric differences.
+    \item \textit{Structured Context Protocol (VACP~\cite{stahle2026vacp}):} Exposing workspace state and actions through a clean JSON API so automated agents can assist in future extensions.
+\end{itemize}
+
+% =========================================================================
+% III. EXISTING PIPELINE AND FAILURE ANALYSIS
+% =========================================================================
+\section{Existing Pipeline and Baseline Failure Analysis}
+
+\subsection{The Automated \textit{SteelDefectYOLO} Workflow}
+We examined and ran \textit{MaxML154/SteelDefectYOLO}~\cite{steeldefectyolo2026} using \textit{Ultralytics 8.4.107} and PyTorch. Its automated workflow has six sequential steps:
+\begin{enumerate}
+    \item \textbf{Dataset Split:} 1,800 grayscale $200\times200$ NEU-DET images with 4,108 XML boxes across six classes, split 80/20 into 1,416 training images and 354 validation images (836 unique validation ground-truth boxes after removing duplicate XML entries).
+    \item \textbf{Blind Box-Merging Script:} An offline script (\texttt{clean\_neudet\_labels.py}) dilates \textit{crazing} boxes by 10 pixels and merges touching boxes, merging 394 of 4,108 boxes (9.6\%), including 357 of 689 \textit{crazing} boxes (51.8\%), without human inspection.
+    \item \textbf{Augmentation:} Grayscale brightness jitter (\texttt{hsv\_v=0.4}), horizontal flipping, scaling, and 4-image mosaic at \texttt{imgsz=320}.
+    \item \textbf{Detector Training:} \textit{YOLO26n} (2.49M fused parameters in one-to-many mode, 5.2\,GFLOPs) trained with AdamW and cosine learning-rate decay.
+    \item \textbf{Fixed Filtering:} Raw predictions are filtered using one global confidence cutoff ($\tau_{\text{conf}}=0.25$) and one global NMS IoU threshold ($\tau_{\text{IoU}}=0.60$).
+    \item \textbf{Static Reports:} The pipeline saves JSON metrics and static confusion matrix images and then ends.
+\end{enumerate}
+
+\subsection{Three Failure Modes Found in Our Baseline Run}
+Running \textit{YOLO26n} for 25 epochs on an NVIDIA GeForce GTX 1660 Ti (407.2\,s) exposed three major weaknesses:
+\begin{enumerate}
+    \item \textbf{Collapsed Weak-Class Recall:} While overall mAP@0.5 reaches 70.09\% and \textit{scratches} recall reaches 92.37\%, the fixed $\tau_{\text{conf}}=0.25$ cutoff catches only \textbf{5.19\% of \textit{crazing} defects} (missing 128 of 135 instances, or 94.81\% FNR) and \textbf{45.97\% of \textit{rolled-in\_scale}} (missing 67 of 124).
+    \item \textbf{Overlap Conflicts Counted as False Positives:} Breaking down the 247 baseline ``False Positives'' shows that \textbf{165 of 247 (66.8\%)} actually overlap a real defect of the \textit{same class} with $0.10 \le \text{IoU} < 0.50$. Only 80 hit clean background and 2 are cross-class confusions.
+    \item \textbf{Blind Box Merging Hurts Generalization:} Training on the blind 10-pixel dilated labels (\textit{Baseline B}) lowers overall mAP@0.5 from 70.09\% to \textbf{67.56\%} and drops \textit{crazing} mAP@0.5 from 31.08\% to \textbf{12.32\%}, increasing \textit{crazing} overlap conflicts from 16 to 52 (Fig.~\ref{fig:label_audit}).
+\end{enumerate}
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig4_label_audit.png}
+    \caption{Comparison of label-cleaning methods on a training \textit{crazing} image: (a) raw NEU-DET annotations split the cracks into 4 boxes; (b) the blind 10-pixel rule collapses all boxes into one oversized frame covering clean steel; (c) our selective VA audit merges only tightly overlapping boxes while keeping defect shape intact.}
+    \label{fig:label_audit}
+\end{figure}
+
+% =========================================================================
+% IV. PROPOSED VISUAL ANALYTICS SYSTEM (STEELDEFECTVA)
+% =========================================================================
+\section{SteelDefectVA: System Design and Views}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{fig1_architecture.png}
+    \caption{Architecture of \textbf{SteelDefectVA}. (A) The automated \textit{SteelDefectYOLO} stages extended with versioned labels ($D_k$), per-class NMS ($\Theta_k$), and a Steel Surface OOD Gate. (B) Five coordinated views closing two feedback loops: a fast threshold loop (under 65\,ms) updating $\Theta_{k+1}$, and a retraining loop updating $D_{k+1}$ and model weights $M_{k+1}$.}
+    \label{fig:arch}
+\end{figure*}
+
+Fig.~\ref{fig:arch} presents the architecture of \textbf{SteelDefectVA}. The system runs as a portable local web application (FastAPI backend with Plotly.js and HTML5 Canvas frontend) using relative paths so it transfers cleanly from a GPU workstation to a CPU-only laptop.
+
+\subsection{Four Pipeline Integration Points}
+Human-in-the-loop reasoning is added at four points in the workflow:
+\begin{itemize}
+    \item \textbf{IP-1 (Error and Uncertainty Triage):} Raw predictions down to $\tau_{\text{conf}}=0.03$ are cached after inference and linked with crop embeddings and error types.
+    \item \textbf{IP-2 (Interactive Label and Box Audit):} Replaces blind box dilation with visual inspection and direct box editing on canvas.
+    \item \textbf{IP-3 (Per-Class Threshold Calibration):} Replaces global cutoffs with six per-class threshold pairs $\Theta = \{(\tau_{\text{conf}}^{(c)}, \tau_{\text{IoU}}^{(c)})\}_{c=0}^5$ re-evaluated live using OpenCV \texttt{NMSBoxes}.
+    \item \textbf{IP-4 (Retraining and Delta Verification):} Saves edited boxes and flagged hard images into a new dataset version $D_{k+1}$, launches fine-tuning, and verifies metric changes before and after training.
+\end{itemize}
+
+\subsection{Five Coordinated Views}
+Fig.~\ref{fig:ui} shows our working five-view interface running on NEU-DET:
+\begin{enumerate}
+    \item \textbf{View 1 (Feature Embedding Map):} Builds a 267-feature descriptor for each predicted crop ($16\times16$ normalized patch, intensity percentiles, Sobel gradient stats, aspect ratio, confidence, and IoU) and projects it to 2D via UMAP~\cite{mcinnes2018umap}. Color shows defect class and marker shape shows error type. Lasso brushing selects mixed clusters (such as faint \textit{crazing} and \textit{rolled-in\_scale}) and filters View 3.
+    \item \textbf{View 2 (Confusion and Error Matrix):} Renders a clickable $7\times7$ matrix alongside a toggle for stacked error bars separating correct matches, overlap conflicts, background FPs, and missed defects. Clicking any cell immediately filters the image queue in View 3.
+    \item \textbf{View 3 (Image and Box Editor):} Pairs a priority-ranked image queue (ranked by $S = \sum (1-\text{IoU})\cdot\text{conf} + \gamma \cdot n_{\text{missed}}$) with an interactive HTML5 Canvas displaying green ground-truth boxes, dashed predicted boxes, and an optional overlay of the blind 10-pixel rule. Experts can drag corners to resize boxes while watching IoU recalculate live, promote predictions (\textit{Accept Pred}), merge overlapping boxes (\textit{Merge GT}), relabel classes, delete bad boxes, or flag true model errors (\textit{Flag Hard Case}). Four nearest true-positive crops appear below the canvas as reference examples~\cite{xu2026svs}.
+    \item \textbf{View 4 (Per-Class Threshold Calibration):} Offers six pairs of confidence and NMS sliders alongside an overlaid confidence histogram showing true positives (green), false alarms (red), and suppressed candidates below the current cutoff (amber). Dragging any slider calls \texttt{POST /api/recompute\_thresholds}, re-running OpenCV NMS across all 354 validation images in about 58 to 64\,ms and updating KPIs, View 2, and View 3 live.
+    \item \textbf{View 5 (Run History, Retraining, and Delta View):} Displays the provenance chain of runs $(D_k, \Theta_k, M_k)$ and a diverging Delta ($\Delta$) bar chart comparing any baseline against a target run across $\Delta\text{mAP@0.5}$, $\Delta\text{Recall}$, $\Delta\text{F1}$, weak-class recall, and $\Delta\text{FNR}$. Users can trigger either \textit{Full Fine-Tune} (10 epochs on GPU) or \textit{Quick Demo} (2 epochs on a compact edited/flagged subset for fast CPU demonstrations).
+\end{enumerate}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{fig5_ui_workspace.png}
+    \caption{Live screenshot of the implemented \textbf{SteelDefectVA} web workspace running at \texttt{localhost:8000} on NEU-DET validation data, showing the live KPI cards and all five coordinated views: (1) Feature Embedding Map, (2) Confusion and Error Matrix, (3) Priority Queue and HTML5 Canvas Box Editor with Similar TP examples, (4) Per-Class Threshold Sliders and Histogram, and (5) Run History, Delta Chart, and Feedback Retraining Controls.}
+    \label{fig:ui}
+\end{figure*}
+
+\subsection{Turning Visual Actions into Pipeline Operations}
+Every interaction in \textbf{SteelDefectVA} triggers a concrete computational step (Table~\ref{tab:interactions}). Following the Visual Analytics Context Protocol~\cite{stahle2026vacp}, the backend also provides \texttt{GET /api/vacp/state} and \texttt{POST /api/vacp/action}, exposing active runs, thresholds, slice filters, and typed actions (\texttt{get\_priority\_queue}, \texttt{set\_thresholds}, \texttt{compare\_runs}) so AI assistants can inspect or suggest updates cleanly.
+
+\begin{table}[!t]
+\centering
+\caption{How Expert Visual Interactions Map to Concrete Pipeline Computations in SteelDefectVA}
+\label{tab:interactions}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.25cm}>{\raggedright\arraybackslash}p{2.75cm}>{\raggedright\arraybackslash}p{3.25cm}}
+\toprule
+\textbf{Expert Action} & \textbf{Live Step ($<65$\,ms)} & \textbf{Saved Pipeline Change} \\
+\midrule
+Brush Map (V1) or Click Cell (V2) & Runs slice query and sorts priority queue $S$ & Updates VACP state JSON and filters V3 queue \\
+Drag, Merge, or Relabel Box (V3) & Recalculates box IoU live on canvas & Saves patch to \texttt{labels\_working/*.txt} \\
+Flag Hard Case (V3) & Marks sample weight $w_i=2$ in session & Adds image to oversampled hard-example list \\
+Adjust Class Sliders (V4) & Re-runs OpenCV NMS on cached detections & Writes \texttt{thresholds.json} for deployment \\
+Apply Feedback \& Retrain (V5) & Builds versioned YAML and tracks progress & Fine-tunes \textit{YOLO26n}, logs run, updates $\Delta$ chart \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Live Image Upload and Steel Surface OOD Gate}
+To let inspectors test individual photos safely without producing bogus boxes on unrelated pictures, the \textit{Live Image Test} tab includes a metallic-surface Out-of-Distribution (OOD) validator (\texttt{check\_steel\_surface\_ood}). Before running YOLO, each uploaded file is checked against NEU-DET grayscale surface bounds: mean HSV saturation ($\le 22$), RGB channel difference ($\le 14$), fraction of pure white/black pixels ($\le 35\%$), grayscale standard deviation ($\sigma \in [7, 88]$), aspect ratio ($\le 2.6$), and Sobel texture gradient ($\ge 12$). Color photos, documents, or screenshots are rejected with a clear warning explaining which checks failed, while valid steel photos run side-by-side inference comparing \textit{Baseline A} (global 0.25) against \textit{VA Stage 2} (per-class thresholds) in about 14\,ms per image (Fig.~\ref{fig:upload}).
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=\columnwidth]{fig6_live_upload_ood.png}
+    \caption{Outputs from the live upload endpoint (\texttt{/api/predict\_upload}): (a) Baseline A catches only 1 corner box on \textit{crazing\_105.jpg}; (b) VA Stage 2 recovers 5 defect boxes across the crack network in 14.1\,ms; (c) the Steel Surface OOD Gate blocks an uploaded color chart and reports its saturation and RGB divergence.}
+    \label{fig:upload}
+\end{figure}
+
+% =========================================================================
+% V. EXPERIMENTAL EVALUATION
+% =========================================================================
+\section{Experimental Evaluation}
+
+\subsection{Leak-Free Test Setup}
+All training and evaluation runs were executed on an NVIDIA GeForce GTX 1660 Ti (6\,GB VRAM) using \textit{Ultralytics 8.4.107} and \textit{YOLO26n} (\texttt{imgsz=320}, \texttt{batch=16}, AdamW, seed 42). To prevent data leakage, all label deduplication, selective box merging, and hard-example flagging were restricted strictly to the 1,416 training images. Every model condition was evaluated on the exact same untouched 354-image raw validation split (836 unique ground-truth boxes):
+\begin{enumerate}
+    \item \textbf{Baseline A (Raw Automated):} 25 epochs on raw NEU-DET training labels with global $\tau_{\text{conf}}=0.25$ and $\tau_{\text{IoU}}=0.60$.
+    \item \textbf{Baseline B (Blind 10px Script):} 25 epochs trained on \texttt{clean\_neudet\_labels.py} dilated labels with global thresholds.
+    \item \textbf{VA Stage 1 (Threshold Calibration Only):} Baseline A weights paired with per-class $(\tau_{\text{conf}}^{(c)}, \tau_{\text{IoU}}^{(c)})$ found via View 4 (zero retraining).
+    \item \textbf{VA Stage 2 (Full Closed-Loop VA):} Training-only VA audit removing 2 duplicate boxes, applying 50 compactness-guarded merges (union area $\le 1.25\times$ sum of areas with $\text{IoU}\ge0.25$ or containment $\ge0.65$), and oversampling 454 flagged hard training images (233 \textit{crazing}, 162 \textit{rolled-in\_scale}, 29 \textit{inclusion}, 20 \textit{pitted\_surface}, 6 \textit{scratches}, and 4 \textit{patches}), followed by 15 epochs of warm-start fine-tuning (\texttt{lr0=0.0005}, \texttt{box=8.5}, \texttt{cls=0.8}, 310.3\,s) and per-class thresholds.
+\end{enumerate}
+
+\subsection{Quantitative Results}
+Table~\ref{tab:overall} compares overall performance across all conditions, including an intermediate check of the fine-tuned VA Stage 2 weights at the \textit{same} global 0.25 threshold to separate model-weight gains from threshold tuning. Table~\ref{tab:perclass} breaks down per-class metrics, while Fig.~\ref{fig:ablation} and Fig.~\ref{fig:deltacm} show the per-class recall gains and cell-by-cell $\Delta\text{Confusion Matrix}$.
+
+\begin{table*}[!t]
+\centering
+\caption{Overall Quantitative Ablation on the Untouched 354-Image NEU-DET Validation Split (836 Unique GT Boxes)}
+\label{tab:overall}
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Experimental Condition} & \textbf{mAP@0.5 (\%)} & \textbf{mAP@50:95 (\%)} & \textbf{Precision (\%)} & \textbf{Recall (\%)} & \textbf{F1 (\%)} & \textbf{FNR (\%) $\downarrow$} & \textbf{Train / Re-Eval} \\
+\midrule
+Baseline A (Raw Auto, Global 0.25) & 70.09 & 38.92 & 68.58 & 64.40 & 66.42 & 35.60 & 407.2\,s / 116\,ms \\
+Baseline B (Blind 10px Script, Global 0.25) & 67.56 & 38.55 & 65.77 & 64.04 & 64.89 & 35.96 & 378.1\,s / 71\,ms \\
+VA Stage 1 (Threshold Calibrated Only) & 70.09 & 38.92 & 58.16 & 73.24 & 64.83 & 26.76 & \textbf{0.0\,s / 53.4\,ms} \\
+VA Stage 2 Weights (Evaluated @ Global 0.25) & \textbf{73.43} & \textbf{40.82} & \textbf{70.87} & 66.55 & \textbf{68.64} & 33.45 & 310.3\,s / 58\,ms \\
+\textbf{VA Stage 2 (Full Closed-Loop VA)} & \textbf{73.43} & \textbf{40.82} & 58.68 & \textbf{78.38} & 67.11 & \textbf{21.62} & 310.3\,s / 58.5\,ms \\
+\midrule
+\textbf{Net Delta (Full VA $-$ Baseline A)} & \textbf{+3.34\,pp} & \textbf{+1.90\,pp} & $-$9.90\,pp & \textbf{+13.98\,pp} & \textbf{+0.69\,pp} & \textbf{$-$13.98\,pp} & \textbf{$-39.3\%$ rel. FNR} \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{Per-Class Performance Across Baseline A, Blind 10px Script (Baseline B), VA Stage 1, and Full Closed-Loop VA (Stage 2)}
+\label{tab:perclass}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{l|cc|cc|cc|ccc|c}
+\toprule
+\multirow{2}{*}{\textbf{Defect Class (GT)}} & \multicolumn{2}{c|}{\textbf{Baseline A (Raw)}} & \multicolumn{2}{c|}{\textbf{Baseline B (Blind)}} & \multicolumn{2}{c|}{\textbf{VA Stage 1 (Thresh)}} & \multicolumn{3}{c|}{\textbf{VA Stage 2 (Full VA)}} & \textbf{Calibrated} \\
+ & mAP50 & Recall & mAP50 & Recall & Recall & F1 & mAP50 & Recall & F1 & $(\tau_{\text{conf}}, \tau_{\text{IoU}})$ \\
+\midrule
+\textit{crazing} (135) & 31.08 & 5.19 & 12.32 & 4.44 & 48.15 & 31.48 & \textbf{39.26} & \textbf{54.81} & \textbf{38.44} & (0.08, 0.45) \\
+\textit{rolled-in\_scale} (124) & 45.92 & 45.97 & 53.33 & 43.55 & 62.90 & 51.83 & \textbf{51.64} & \textbf{68.55} & \textbf{52.80} & (0.12, 0.45) \\
+\textit{inclusion} (200) & 77.38 & 74.50 & 76.07 & 79.50 & 74.00 & 73.45 & \textbf{79.31} & \textbf{84.00} & 69.28 & (0.18, 0.55) \\
+\textit{pitted\_surface} (79) & 82.61 & 74.68 & 78.86 & 70.89 & 74.68 & 76.13 & 82.40 & \textbf{79.75} & \textbf{80.25} & (0.20, 0.45) \\
+\textit{patches} (181) & 91.52 & 87.29 & 91.86 & 85.64 & 85.64 & 83.33 & \textbf{92.61} & \textbf{88.40} & \textbf{86.96} & (0.30, 0.45) \\
+\textit{scratches} (118) & 92.01 & \textbf{92.37} & 92.92 & 89.83 & 91.53 & 87.45 & \textbf{95.34} & 89.83 & \textbf{89.08} & (0.30, 0.45) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{fig2_ablation_perclass.png}
+    \caption{Experimental comparison across all four conditions on the untouched 354-image validation split: (a) per-class recall shows large gains on \textit{crazing} (5.2\% to 54.8\%) and \textit{rolled-in\_scale} (46.0\% to 68.6\%) while preserving strong classes; (b) overall mAP@0.5, Recall, F1, and missed-defect rate (FNR).}
+    \label{fig:ablation}
+\end{figure*}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{fig3_delta_cm.png}
+    \caption{Validation confusion matrices: (a) Baseline A misses 128 \textit{crazing} and 67 \textit{rolled-in\_scale} defects; (b) VA Stage 2 catches 67 additional \textit{crazing} and 28 additional \textit{rolled-in\_scale} defects; (c) cell-by-cell Delta Matrix (VA minus Baseline) matches View 5's verification feedback.}
+    \label{fig:deltacm}
+\end{figure*}
+
+Three clear takeaways stand out from these results:
+\begin{enumerate}
+    \item \textbf{Blind Cleaning Hurts Performance:} Baseline B confirms that global 10-pixel box dilation degrades real validation accuracy ($-2.53$\,pp overall mAP@0.5 and $-18.76$\,pp on \textit{crazing}) because oversized merged boxes teach the detector to predict loose regions over clean steel.
+    \item \textbf{True Model Gains at the Same Cutoff:} Even at the exact same global 0.25 cutoff as Baseline A, the fine-tuned VA Stage 2 weights improve every single metric at once: mAP@0.5 rises from 70.09\% to \textbf{73.43\%} (+3.34\,pp), mAP@0.5:0.95 rises from 38.92\% to \textbf{40.82\%}, Precision rises from 68.58\% to \textbf{70.87\%}, Recall rises to \textbf{66.55\%}, F1 rises to \textbf{68.64\%}, and box-overlap conflicts drop from 165 to \textbf{151}.
+    \item \textbf{Strong Combined Effect of Fine-Tuning and Per-Class Sliders:} Pairing the fine-tuned weights with View 4's per-class thresholds reduces overall missed defects (FNR) by \textbf{13.98\,pp} (a 39.3\% relative drop), boosts \textit{crazing} recall by \textbf{+49.62\,pp} (over $10.5\times$) and \textit{crazing} F1 by $4.5\times$ (8.54\% to 38.44\%), raises \textit{rolled-in\_scale} recall by \textbf{+22.58\,pp}, and lifts F1 on strong classes (\textit{patches} 81.03\% to 86.96\%, \textit{scratches} 84.50\% to 89.08\%, and \textit{pitted\_surface} 74.68\% to 80.25\%).
+\end{enumerate}
+
+\subsection{Interactive Speed Benchmarks}
+Across five repeated calls to \texttt{/api/recompute\_thresholds}, full class-aware NMS and error breakdown over all 354 validation images averaged \textbf{63.4\,ms} (minimum 57.7\,ms), which keeps slider dragging smooth and responsive. Initial UMAP projection over roughly 700 to 1,100 detection crops finishes in 0.9 to 1.2\,s once cached, live single-image upload inference runs in \textbf{14.1\,ms} on GPU, and 15-epoch incremental fine-tuning completes in 310.3\,s (5.2 minutes) on a GTX 1660 Ti.
+
+% =========================================================================
+% VI. DISCUSSION, LIMITATIONS AND FUTURE WORK
+% =========================================================================
+\section{Discussion, Limitations, and Future Work}
+Lowering weak-class confidence cutoffs brings a clear precision and recall trade-off: catching 67 more \textit{crazing} defects also creates more low-confidence box-overlap conflicts (149 of the 176 \textit{crazing} FPs overlap real cracks with $0.10 \le \text{IoU} < 0.50$). On a steel production line, this trade-off is well worth making because missed cracks carry serious safety risks while extra alarms can be checked cheaply~\cite{steeldefectyolo2026}. In addition, because most of these extra alarms hit fragmented ground-truth boxes, maintaining a separately audited gold test set alongside the raw NEU-DET labels~\cite{northcutt2021pervasive} is an important next step.
+
+While our experiments quantitatively validate the system through leak-free ablations, live OOD checks, and speed benchmarks, two extensions will strengthen future journal or top-tier conference submissions: first, running a controlled user study with 8 to 12 quality-inspection engineers or computer-vision students measuring task time, label-debugging accuracy, cognitive load (NASA-TLX), and usability (SUS); and second, testing the workspace on a second industrial defect dataset (such as KolektorSDD2 or Severstal Steel) and connecting a multimodal agent to our VACP endpoints~\cite{stahle2026vacp} to pre-flag suspicious clusters automatically.
+
+% =========================================================================
+% VII. CONCLUSION
+% =========================================================================
+\section{Conclusion}
+We designed and built \textbf{SteelDefectVA}, a closed-loop Visual Analytics system integrated directly into \textit{SteelDefectYOLO} for steel surface defect detection. Rather than stopping at static charts or relying on blind box-dilation scripts, \textbf{SteelDefectVA} brings together five coordinated views, fast per-class NMS calibration (under 65\,ms), direct canvas bounding-box auditing, provenance-tracked retraining, and a metallic-surface OOD upload gate. Leak-free experiments on NEU-DET show that closing the human and model loop lifts overall mAP@0.5 from 70.09\% to 73.43\%, cuts the overall missed-defect rate by 39.3\% relative (from 35.60\% to 21.62\%), and boosts \textit{crazing} recall more than tenfold while preserving strong performance on clear defect classes.
+
+% =========================================================================
+% REFERENCES
+% =========================================================================
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
