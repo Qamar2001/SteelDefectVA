@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="va_app/static/logo_banner.svg" alt="SteelDefectVA: Human-in-the-Loop Visual Analytics for Steel Surface Inspection" width="720" />
+</p>
+
 # SteelDefectVA: Interactive Visual Analytics for Steel Surface Defect Detection
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)

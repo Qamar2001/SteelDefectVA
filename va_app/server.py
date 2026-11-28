@@ -398,7 +398,7 @@ def evaluate_with_thresholds(run_id: str, thresholds: Dict[str, Dict[str, float]
         "per_class": per_class,
         "confusion_matrix": cm.tolist(),
         "detections": detections,
-        "priority_queue": priority_queue[:120],
+        "priority_queue": priority_queue,
         "conf_hist": conf_hist,
     }
 
@@ -542,6 +542,7 @@ def list_runs():
         "feedback_summary": {
             "total_edits": len(fb.get("edits", [])),
             "edited_stems_count": len(fb.get("edited_stems", [])),
+            "edited_stems": fb.get("edited_stems", []),
             "hard_flagged_count": len(fb.get("hard_flagged", [])),
             "recent_edits": fb.get("edits", [])[-15:][::-1],
         },

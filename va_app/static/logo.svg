@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="SteelDefectVA Logo">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#132238"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14b8a6"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="crackGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="scanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#2dd4bf" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Metallic Rounded Shield -->
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bgGrad)" stroke="url(#ringGrad)" stroke-width="2.2"/>
+
+  <!-- Subtle Brushed Steel Surface Lines -->
+  <g stroke="#94a3b8" stroke-opacity="0.14" stroke-width="1">
+    <line x1="10" y1="16" x2="54" y2="16"/>
+    <line x1="10" y1="24" x2="54" y2="24"/>
+    <line x1="10" y1="32" x2="54" y2="32"/>
+    <line x1="10" y1="40" x2="54" y2="40"/>
+    <line x1="10" y1="48" x2="54" y2="48"/>
+  </g>
+
+  <!-- Horizontal Inspection Scan Glow -->
+  <rect x="8" y="30" width="48" height="4" rx="2" fill="url(#scanGrad)"/>
+
+  <!-- Stylized Steel Surface Crack / Defect -->
+  <path d="M21 43 L28 34 L33 36 L43 21" fill="none" stroke="url(#crackGrad)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M28 34 L25 27" fill="none" stroke="url(#crackGrad)" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Dashed Precision Bounding Box -->
+  <rect x="16" y="16" width="32" height="32" rx="3" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3.5 2.5" stroke-opacity="0.75"/>
+
+  <!-- Glowing Corner Brackets (YOLO Detection + Interactive Box Handles) -->
+  <g fill="none" stroke="#2dd4bf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 23 V14 H23"/>
+    <path d="M41 14 H50 V23"/>
+    <path d="M14 41 V50 H23"/>
+    <path d="M41 50 H50 V41"/>
+  </g>
+
+  <!-- Interactive Human-in-the-Loop Handle Dot (Top-Right) -->
+  <circle cx="50" cy="14" r="3.4" fill="#facc15" stroke="#0f172a" stroke-width="1.2"/>
+
+  <!-- Feedback Loop Arc Hint (Bottom-Left to Bottom-Right) -->
+  <path d="M24 54.5 A23 23 0 0 0 42 53.8" fill="none" stroke="#818cf8" stroke-width="1.8" stroke-linecap="round"/>
+  <polygon points="44.2,52.6 39.2,51.8 41.2,55.8" fill="#818cf8"/>
+</svg>

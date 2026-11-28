@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SteelDefectVA | Interactive Visual Analytics for Steel Inspection</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg" />
   <link rel="stylesheet" href="/static/styles.css" />
   <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
 </head>
@@ -11,7 +12,7 @@
   <!-- TOP NAVIGATION BAR -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-logo">VA</div>
+      <img src="/static/logo.svg" alt="SteelDefectVA Logo" class="brand-logo-svg" />
       <div>
         <div class="brand-title">SteelDefectVA</div>
         <div class="brand-sub">Human-in-the-Loop Visual Analytics for Steel Surface Inspection (NEU-DET)</div>
@@ -114,7 +115,12 @@
 
             <div class="editor-layout">
               <div>
-                <div style="font-size:11px;font-weight:700;color:#cbd5e1;margin-bottom:5px;">Priority Queue (<span id="queueCount">0</span>)</div>
+                <div class="queue-head">
+                  <span>Priority Queue (<span id="queueCount">0</span>)</span>
+                  <label class="queue-hide-toggle" title="Hide images whose box edits you already saved">
+                    <input type="checkbox" id="hideEditedCheck" onchange="renderPriorityQueue()" /> Hide done
+                  </label>
+                </div>
                 <div id="queueList" class="queue-list"></div>
               </div>
 

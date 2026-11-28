@@ -17,6 +17,7 @@ let ACTIVE_DATA = null;     // { meta, umap, eval }
 let ACTIVE_THRESHOLDS = {}; // class -> {conf, iou}
 let V2_MODE = "cm";
 let FILTER_STATE = { brushedStems: null, cmCell: null };
+let EDITED_STEMS = new Set();
 
 // View 3 Interactive Canvas State
 let CURRENT_DETAIL = null;
@@ -74,8 +75,9 @@ async function refreshRunsList(selectRunId = null) {
   const hwText = document.getElementById("hwText");
   if (hwText) hwText.textContent = hw.cuda_available ? `GPU: ${hw.device_name}` : "CPU Portable Mode";
 
+  EDITED_STEMS = new Set(data.feedback_summary.edited_stems || []);
   document.getElementById("kpiEdits").textContent = data.feedback_summary.total_edits;
-  document.getElementById("kpiHard").textContent = `${data.feedback_summary.hard_flagged_count} hard examples flagged`;
+  document.getElementById("kpiHard").textContent = `${data.feedback_summary.hard_flagged_count} hard cases flagged`;
 
   const runSel = document.getElementById("runSelect");
   const baseSel = document.getElementById("baseRunSelect");
@@ -317,17 +319,25 @@ function renderPriorityQueue() {
     queue = queue.filter(q => matchStems.has(q.stem));
   }
 
+  const hideEdited = document.getElementById("hideEditedCheck")?.checked;
+  if (hideEdited) {
+    queue = queue.filter(q => !EDITED_STEMS.has(q.stem));
+  }
+
   document.getElementById("queueCount").textContent = queue.length;
   const listEl = document.getElementById("queueList");
   listEl.innerHTML = "";
 
-  queue.slice(0, 60).forEach(item => {
+  const displayLimit = (FILTER_STATE.brushedStems || FILTER_STATE.cmCell) ? queue.length : 120;
+  queue.slice(0, displayLimit).forEach(item => {
+    const isEdited = EDITED_STEMS.has(item.stem);
     const div = document.createElement("div");
-    div.className = "queue-item" + (CURRENT_DETAIL && CURRENT_DETAIL.stem === item.stem ? " selected" : "");
+    div.className = "queue-item" + (isEdited ? " edited" : "") + (CURRENT_DETAIL && CURRENT_DETAIL.stem === item.stem ? " selected" : "");
     div.onclick = () => loadImageDetail(item.stem);
     div.innerHTML = `
       <div class="q-stem">${item.stem}</div>
       <div class="q-badges">
+        ${isEdited ? `<span class="b-done">&#10003; Edited</span>` : ""}
         ${item.missed > 0 ? `<span class="b-miss">Miss:${item.missed}</span>` : ""}
         ${item.loc_conflict > 0 ? `<span class="b-loc">Loc:${item.loc_conflict}</span>` : ""}
         ${item.false_positive > 0 ? `<span class="b-fp">FP:${item.false_positive}</span>` : ""}
@@ -605,8 +615,10 @@ async function commitBoxEdits() {
     }),
   });
   const out = await res.json();
+  EDITED_STEMS.add(CURRENT_DETAIL.stem);
   document.getElementById("kpiEdits").textContent = out.total_edits;
   document.getElementById("v3StemTag").textContent = `${CURRENT_DETAIL.stem} (Saved)`;
+  renderPriorityQueue();
   showToast(`Saved ${WORKING_GT.length} edited boxes for ${CURRENT_DETAIL.stem}`);
 }
 

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 148" width="720" height="148" role="img" aria-label="SteelDefectVA Banner">
+  <defs>
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070b14"/>
+      <stop offset="50%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#111c33"/>
+    </linearGradient>
+    <radialGradient id="glowTeal" cx="18%" cy="35%" r="45%">
+      <stop offset="0%" stop-color="#14b8a6" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#14b8a6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowIndigo" cx="85%" cy="55%" r="48%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ringGradB" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#14b8a6"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="crackGradB" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f97316"/>
+    </linearGradient>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="65%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#5eead4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Banner Card -->
+  <rect x="2" y="2" width="716" height="144" rx="18" fill="url(#cardBg)" stroke="url(#ringGradB)" stroke-opacity="0.45" stroke-width="1.6"/>
+  <rect x="2" y="2" width="716" height="144" rx="18" fill="url(#glowTeal)"/>
+  <rect x="2" y="2" width="716" height="144" rx="18" fill="url(#glowIndigo)"/>
+
+  <!-- Emblem (scaled 1.45x at x=34, y=28) -->
+  <g transform="translate(34, 28) scale(1.44)">
+    <rect x="2" y="2" width="60" height="60" rx="15" fill="#0d1628" stroke="url(#ringGradB)" stroke-width="2.2"/>
+    <g stroke="#94a3b8" stroke-opacity="0.16" stroke-width="1">
+      <line x1="10" y1="16" x2="54" y2="16"/>
+      <line x1="10" y1="24" x2="54" y2="24"/>
+      <line x1="10" y1="32" x2="54" y2="32"/>
+      <line x1="10" y1="40" x2="54" y2="40"/>
+      <line x1="10" y1="48" x2="54" y2="48"/>
+    </g>
+    <path d="M21 43 L28 34 L33 36 L43 21" fill="none" stroke="url(#crackGradB)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M28 34 L25 27" fill="none" stroke="url(#crackGradB)" stroke-width="1.8" stroke-linecap="round"/>
+    <rect x="16" y="16" width="32" height="32" rx="3" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="3.5 2.5" stroke-opacity="0.75"/>
+    <g fill="none" stroke="#2dd4bf" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 23 V14 H23"/>
+      <path d="M41 14 H50 V23"/>
+      <path d="M14 41 V50 H23"/>
+      <path d="M41 50 H50 V41"/>
+    </g>
+    <circle cx="50" cy="14" r="3.4" fill="#facc15" stroke="#0f172a" stroke-width="1.2"/>
+    <path d="M24 54.5 A23 23 0 0 0 42 53.8" fill="none" stroke="#818cf8" stroke-width="1.8" stroke-linecap="round"/>
+    <polygon points="44.2,52.6 39.2,51.8 41.2,55.8" fill="#818cf8"/>
+  </g>
+
+  <!-- Title & Tagline -->
+  <text x="154" y="64" font-family="'Segoe UI', 'Inter', system-ui, sans-serif" font-size="36" font-weight="800" fill="url(#titleGrad)" letter-spacing="-0.6">SteelDefectVA</text>
+  <text x="155" y="92" font-family="'Segoe UI', 'Inter', system-ui, sans-serif" font-size="14.5" font-weight="500" fill="#cbd5e1">Human-in-the-Loop Visual Analytics for Steel Surface Defect Detection</text>
+
+  <!-- Clean Capability Pills -->
+  <g font-family="'Segoe UI', 'Inter', system-ui, sans-serif" font-size="11" font-weight="600">
+    <rect x="155" y="106" width="106" height="22" rx="11" fill="#14b8a6" fill-opacity="0.16" stroke="#14b8a6" stroke-opacity="0.45"/>
+    <text x="208" y="121" text-anchor="middle" fill="#5eead4">5-View Workspace</text>
+
+    <rect x="271" y="106" width="128" height="22" rx="11" fill="#38bdf8" fill-opacity="0.14" stroke="#38bdf8" stroke-opacity="0.45"/>
+    <text x="335" y="121" text-anchor="middle" fill="#7dd3fc">Live NMS Calibration</text>
+
+    <rect x="409" y="106" width="118" height="22" rx="11" fill="#f59e0b" fill-opacity="0.15" stroke="#f59e0b" stroke-opacity="0.45"/>
+    <text x="468" y="121" text-anchor="middle" fill="#fcd34d">Box Audit &amp; Retrain</text>
+
+    <rect x="537" y="106" width="120" height="22" rx="11" fill="#818cf8" fill-opacity="0.16" stroke="#818cf8" stroke-opacity="0.45"/>
+    <text x="597" y="121" text-anchor="middle" fill="#c7d2fe">Steel OOD Gate</text>
+  </g>
+</svg>
