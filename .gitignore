@@ -53,3 +53,9 @@ paper/*.synctex.gz
 
 # Local interactive demo retrain runs
 va_app/runs_store/run_user_va_*/
+
+# Local university / final deck artifacts
+paper/main_icit2027_university.*
+paper/ICIT_2027_Teacher_Pitch.md
+build_final_presentation.py
+final_demo_script.md
